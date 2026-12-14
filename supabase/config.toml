@@ -1,0 +1,11 @@
+project_id = "footscore"
+
+# pg_net sends x-cron-secret. Both handlers require it before admin access.
+[functions.sync-matches]
+verify_jwt = false
+
+[functions.sync-standings]
+verify_jwt = false
+
+[functions.sync-feed]
+verify_jwt = false
