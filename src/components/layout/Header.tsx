@@ -13,7 +13,6 @@ import {
   ChartNoAxesColumnIncreasing,
   House,
   Search,
-  Settings,
   Shield,
   Shirt,
   Trophy,
@@ -27,9 +26,8 @@ const competitionsLink = { href: "/leagues", label: "Competitions", Icon: Trophy
 const teamsLink = { href: "/teams", label: "Teams", Icon: Shield };
 const playersLink = { href: "/players", label: "Players", Icon: Shirt };
 const statistics = { href: "/statistics", label: "Statistics", Icon: ChartNoAxesColumnIncreasing };
-const settings = { href: "/settings", label: "Settings", Icon: Settings };
 const rail = [home, matches, competitionsLink, { href: "/news", label: "News", Icon: Newspaper }];
-const more = [teamsLink, playersLink, statistics, settings];
+const more = [teamsLink, playersLink, statistics];
 
 interface MatchUpdate {
   id: string;
