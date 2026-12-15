@@ -1,5 +1,6 @@
 "use client";
 
+import { artworkUrl } from "@/lib/artworkUrl";
 import Image from "next/image";
 import { useState } from "react";
 import teams from "../../../public/assets/teams/mapping.json";
@@ -48,7 +49,7 @@ function Artwork({ id, kind, size, full, side = "default" }: BadgeProps & { kind
   return (
     <span className={badge ? "media media-team" : "media media-player"}
       style={size ? { width: size, height: size } : undefined} title={label}>
-      <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + src} alt={label}
+      <Image src={artworkUrl(src)} alt={label}
         unoptimized fill onError={() => setFailed(path)} />
     </span>
   );

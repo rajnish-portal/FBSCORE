@@ -1,4 +1,5 @@
 "use client";
+import { artworkUrl } from "@/lib/artworkUrl";
 import Image from "next/image";
 import {useState} from "react";
 import {Crown, Flag, Goal, Hexagon, Medal, Shield, Sparkles, Trophy, type LucideIcon} from "lucide-react";
@@ -21,6 +22,6 @@ export function Photo({id,size=24}:{id:string;size?:number}) {
   const SymbolIcon = Object.hasOwn(symbols, id) ? symbols[id] : Trophy;
   if (!ids.has(id) || !/^[a-z0-9_-]+$/i.test(id) || failed===id)
     return <SymbolIcon size={size} aria-hidden className="shrink-0 text-accent"/>;
-  return <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH??"")+"/assets/competitions/"+id+".svg"}
+  return <Image src={artworkUrl("/assets/competitions/" + id + ".svg")}
     className="competition-badge" alt="" width={size} height={size} unoptimized onError={()=>setFailed(id)} />;
 }

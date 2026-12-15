@@ -1,5 +1,6 @@
 "use client";
 
+import { artworkUrl } from "@/lib/artworkUrl";
 import Image from "next/image";
 import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
@@ -89,7 +90,7 @@ export function Header({ competitions, teams, players, updates, fixtures, unavai
       <aside className="app-rail">
         <Link href="/" className="app-logo" aria-label="FBScore home">
           <Image
-            src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/fbscore.svg"}
+            src={artworkUrl("/fbscore.svg")}
             width={40}
             height={40}
             alt=""
@@ -126,7 +127,7 @@ export function Header({ competitions, teams, players, updates, fixtures, unavai
       </aside>
       <header className="app-header">
         <Link href="/" className="brand">
-          <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/fbscore.svg"} width={164} height={35} loading="eager" unoptimized alt="FBScore" />
+          <Image src={artworkUrl("/fbscore.svg")} width={164} height={35} loading="eager" unoptimized alt="FBScore" />
           {current === "/" && <span>Every Match. Every Moment.</span>}
         </Link>
         <div className="app-actions">

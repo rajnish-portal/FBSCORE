@@ -1,5 +1,6 @@
 import {readdirSync,cpSync,mkdirSync,rmSync,symlinkSync,writeFileSync,readFileSync} from "node:fs";
 import {resolve} from "node:path";
+import {createHash} from "node:crypto";
 import {spawnSync} from "node:child_process";
 const root=process.cwd(), work=resolve(root,".pages-work");
 rmSync(work,{recursive:true,force:true});mkdirSync(work);
@@ -16,6 +17,13 @@ cpSync(resolve(root,"github/postcss.config.mjs"),resolve(work,"postcss.config.mj
 symlinkSync(resolve(root,"node_modules"),resolve(work,"node_modules"),"dir");
 const config=JSON.parse(readFileSync(resolve(root,"github/public-config.json"),"utf8"));
 const env={...process.env,...config,PAGES_BUILD:"1",NEXT_PUBLIC_PAGES_PATH:process.env.NEXT_PUBLIC_PAGES_PATH||"/FBSCORE"};
+// Studio replacements reuse filenames. Invalidate cached images when artwork changes,
+// including on scheduled Pages builds that may run without a new Git commit.
+const artHash = createHash("sha256");
+const publicDir = resolve(work, "public");
+const files = readdirSync(publicDir, {recursive:true}).filter(name=>name.endsWith(".svg")).sort();
+for (const file of files) artHash.update(file).update(readFileSync(resolve(publicDir, file)));
+env.NEXT_PUBLIC_ART_VERSION = artHash.digest("hex").slice(0,16);
 const result=spawnSync(resolve(root,"node_modules/.bin/next"),["build","--webpack"],{cwd:work,env,stdio:"inherit"});
 if(result.status!==0)process.exit(result.status??1);
 // A successful static export can still lack utilities if the CSS compiler is missing.
