@@ -1,3 +1,4 @@
+import {MajorLeaguesBar} from "@/components/home/MajorLeaguesBar";
 import { HeroSection } from "@/components/home/HeroSection";
 import { ScoreStrip } from "@/components/home/ScoreStrip";
 import { Highlights } from "@/components/home/Highlights";
@@ -17,6 +18,7 @@ export function DashboardView({data}:{data:Overview}) {
       )}
       <HeroSection matches={featured} liveCount={live.length} today={new Date().toISOString()} />
       <ScoreStrip live={live} results={results} unavailable={unavailable} />
+      <MajorLeaguesBar competitions={competitions}/>
       <Highlights competitions={competitions} standings={standings} players={players} news={news.slice(0, 4)} />
     </div>
   );

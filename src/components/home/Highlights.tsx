@@ -1,5 +1,6 @@
 "use client";
 
+import {snapshotUpdated} from "@/lib/majorLeagues";
 import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown, Newspaper, Shirt, Trophy } from "lucide-react";
@@ -62,6 +63,7 @@ function TablePreview({ competitions, standings }: Pick<Overview, "competitions"
             </select>
             <ChevronDown size={15} aria-hidden />
           </label>
+          {snapshotUpdated(current.id)&&<p className="highlight-empty">Standings snapshot · <MatchDate date={snapshotUpdated(current.id)!}/></p>}
           <table className="mini-table">
             <thead><tr><th>#</th><th>{group || "Team"}</th><th>P</th><th>GD</th><th>Pts</th></tr></thead>
             <tbody>

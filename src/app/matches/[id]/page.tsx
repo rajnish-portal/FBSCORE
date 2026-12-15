@@ -1,4 +1,5 @@
 import {MatchView} from "@/components/views/MatchView";
+import {isSnapshotMatch} from "@/lib/majorLeagues";
 import {getOverview} from "@/lib/football";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -9,13 +10,14 @@ import { LoadingState } from "@/components/ui/States";
 async function MatchDetailContent({ id }: { id: string }) {
   await connection();
   const provider = getFootballProvider();
-  const match = await provider.getMatchById(id);
+  const overview=await getOverview();
+  const match = isSnapshotMatch(id)?[...overview.upcoming,...overview.results].find(m=>m.id===id):await provider.getMatchById(id);
 
   if (!match) {
     notFound();
   }
 
-  return <MatchView match={match} results={(await getOverview()).results} />;
+  return <MatchView match={match} results={overview.results} />;
 }
 
 async function PageContent({

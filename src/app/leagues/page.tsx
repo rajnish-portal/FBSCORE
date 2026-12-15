@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getFootballProvider } from "@/lib/providers";
+import { getOverview } from "@/lib/football";
 import { LeaguesClient } from "@/components/leagues/LeaguesClient";
 import { LoadingState } from "@/components/ui/States";
 import { SportScoreAttribution } from "@/components/ui/SportScoreAttribution";
@@ -12,8 +12,7 @@ export const metadata = {
 
 async function LeaguesContent() {
   await connection();
-  const provider = getFootballProvider();
-  const competitions = await provider.getCompetitions();
+  const {competitions} = await getOverview();
 
   return (
     <div className="space-y-6">
@@ -33,7 +32,7 @@ export default function LeaguesPage() {
           Running Leagues
         </h1>
         <p className="mt-1 text-xs text-muted">
-          Only currently active competitions are listed.
+          Browse major leagues and international competitions.
         </p>
       </div>
 

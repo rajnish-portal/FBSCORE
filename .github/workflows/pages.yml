@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "15 3 * * *"
 permissions:
   contents: read
   pages: write
@@ -20,6 +22,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Refresh public competition snapshots
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          node scripts/refresh-major-leagues.mjs
+          node scripts/refresh-major-fixtures.mjs
+          node scripts/refresh-major-players.mjs
       - run: npm run lint
       - run: npm run pages:build
         env:

@@ -1,4 +1,5 @@
 "use client";
+import {playerSnapshotDate} from "@/lib/majorLeagues";
 import Link from "@/components/ui/Link";
 import {useState} from "react";
 import type {Overview,Player} from "@/lib/football";
@@ -37,6 +38,7 @@ export function Explore({kind,data:d}:{kind:string;data:Overview}){
  {kind==="Matches"&&<><input aria-label="Match date" type="date" className={pill} value={day} onChange={e=>date(e.target.value)}/>{day&&<button onClick={()=>date("")}>Clear date</button>}<LastUpdated isoTimestamp={d.updated}/></>}
  {kind==="Statistics"&&<select aria-label="Statistic" className={pill} value={metric} onChange={e=>rank(e.target.value as keyof typeof metrics)}>{Object.entries(metrics).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>}
  </div>
+ {kind==="Players"&&league&&players.some(p=>p.id.startsWith("snapshot-player-"))&&playerSnapshotDate(league)&&<p className="text-xs text-muted">Player statistics snapshot · {playerSnapshotDate(league)?.slice(0,10)}</p>}
  {!!tabs.length&&<div className="flex flex-wrap gap-2">{tabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)} className={pill+" aria-pressed:bg-lime"}>{t}</button>)}</div>}
  {kind==="Matches"&&(relevant.length?relevant.map(m=><div key={m.id}><Link className="text-sm text-muted" href={"/leagues/"+m.competitionId}>{m.competition.name} · {ready?formatLocalDateLabel(formatLocalDateKey(m.kickoffUtc)):m.kickoffUtc.slice(0,10)}</Link><MatchRow match={m}/></div>):empty)}
  {kind==="News"&&<div className={grid}>{news.length?news.map(n=><a key={n.url} target="_blank" rel="noopener noreferrer" href={n.url} className="overflow-hidden rounded-3xl bg-white hover:shadow-md">

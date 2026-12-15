@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {usePathname,useSearchParams} from "next/navigation";
+import {mergeMajorLeagues,isSupplementalCompetition,isSupplementalTeam,isSnapshotMatch,snapshotUpdated} from "@/lib/majorLeagues";
 import {loadDirectory,loadScores,type Overview} from "@/lib/publicFootball";
 import {getFootballProvider} from "@/lib/providers";
 import {getSupabaseBrowserClient} from "@/lib/supabase/client";
@@ -21,7 +22,7 @@ import Link from "./ui/Link";
 const empty:Overview={competitions:[],teams:[],live:[],upcoming:[],results:[],standings:[],players:[],news:[],updated:null,unavailable:false};
 async function readOverview(){
  const [directory,scores]=await Promise.all([loadDirectory(),loadScores()]);
- return {...directory,...scores,unavailable:false};
+ return mergeMajorLeagues({...directory,...scores,unavailable:false});
 }
 export function StaticSite(){
  const path=usePathname().split("/").filter(Boolean).at(-1)??"";
@@ -42,6 +43,7 @@ export function StaticSite(){
  },[]);
  useEffect(()=>{
   if(!id||!["matches","teams","leagues"].includes(path))return;
+  if((path==="matches"&&isSnapshotMatch(id))||(path==="leagues"&&isSupplementalCompetition(id))||(path==="teams"&&isSupplementalTeam(id)))return;
   let active=true;
   async function fetchDetail(){
    const db=getSupabaseBrowserClient();if(!db||!id)return;
@@ -56,7 +58,10 @@ export function StaticSite(){
   }
   void fetchDetail();return()=>{active=false};
  },[path,id]);
- const matches=detail?.key===path+id?detail.matches:[];
+ const allMatches=[...data.live,...data.upcoming,...data.results];
+ const fallback=path==="matches"?allMatches.filter(m=>m.id===id):path==="leagues"?allMatches.filter(m=>m.competitionId===id):allMatches.filter(m=>m.homeTeamId===id||m.awayTeamId===id);
+ const fetched=detail?.key===path+id?detail.matches:[];
+ const matches=[...fetched,...fallback.filter(m=>!fetched.some(f=>f.id===m.id))];
  const team=data.teams.find(t=>t.id===id),player=data.players.find(p=>p.id===id),league=data.competitions.find(c=>c.id===id);
  let content:React.ReactNode;
  if(status==="loading")content=<p role="status">Loading football data…</p>;
@@ -70,7 +75,7 @@ export function StaticSite(){
   const stats=(field:"goals"|"assists")=>players.filter(p=>p[field]!=null).sort((a,b)=>(b[field]??0)-(a[field]??0)).map((p,i)=>({
    competitionId:id,season:p.season,teamId:p.team.id,team:p.team,playerName:p.name,statType:field==="goals"?"SCORER" as const:"ASSIST" as const,value:p[field]??0,rank:i+1
   }));
-  content=league?<section className="space-y-5"><Link href="/leagues">← All leagues</Link><h1 className="text-3xl font-bold">{league.name}</h1><p>{league.country} · {league.currentSeason}</p>
+  content=league?<section className="space-y-5"><Link href="/leagues">← All leagues</Link><h1 className="text-3xl font-bold">{league.name}</h1><p>{league.country} · {league.currentSeason}</p>{snapshotUpdated(league.id)&&<p className="text-sm text-muted">Standings snapshot · {new Date(snapshotUpdated(league.id)!).toLocaleDateString()}</p>}
    <LeagueDetailClient capabilities={getFootballProvider().capabilities} standings={data.standings.filter(r=>r.competitionId===id)} matches={matches} topScorers={stats("goals")} topAssists={stats("assists")}/></section>:<p>Competition unavailable.</p>;
  }else if(!path)content=<DashboardView data={data}/>;
  else if(path==="settings")content=<BoardView data={data}/>;

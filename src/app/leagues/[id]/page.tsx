@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import {getOverview} from "@/lib/football";
+import {isSupplementalCompetition,snapshotUpdated} from "@/lib/majorLeagues";
 import { getFootballProvider } from "@/lib/providers";
 import { LeagueDetailClient } from "@/components/leagues/LeagueDetailClient";
 import { LoadingState } from "@/components/ui/States";
@@ -11,13 +13,17 @@ import { SportScoreAttribution } from "@/components/ui/SportScoreAttribution";
 async function LeagueDetailContent({ id }: { id: string }) {
   await connection();
   const provider = getFootballProvider();
-  const competition = await provider.getCompetitionById(id);
+  const overview=await getOverview();
+  const supplemental=isSupplementalCompetition(id);
+  const competition = supplemental?overview.competitions.find(c=>c.id===id):await provider.getCompetitionById(id);
 
   if (!competition) {
     notFound();
   }
 
-  const [standings, matches, topScorers, topAssists] = await Promise.all([
+  const stats=(field:"goals"|"assists")=>overview.players.filter(p=>p.competition.id===id&&p[field]!=null)
+    .sort((a,b)=>(b[field]??0)-(a[field]??0)).map((p,i)=>({competitionId:id,season:p.season,teamId:p.team.id,team:p.team,playerName:p.name,statType:field==="goals"?"SCORER" as const:"ASSIST" as const,value:p[field]??0,rank:i+1}));
+  const [standings, matches, topScorers, topAssists] = supplemental?[overview.standings.filter(r=>r.competitionId===id),[...overview.live,...overview.upcoming,...overview.results].filter(m=>m.competitionId===id),stats("goals"),stats("assists")]:await Promise.all([
     provider.capabilities.standings
       ? provider.getStandings(competition.id)
       : Promise.resolve([]),
@@ -50,6 +56,7 @@ async function LeagueDetailContent({ id }: { id: string }) {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {competition.name}
           </h1>
+          {snapshotUpdated(id)&&<p className="text-xs text-muted">Standings snapshot · {snapshotUpdated(id)?.slice(0,10)}</p>}
           {competition.description && (
             <p className="mt-1 text-xs text-muted">
               {competition.description}

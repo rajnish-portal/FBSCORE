@@ -283,3 +283,11 @@
   .focus-link { padding-inline: 12px; }
   .focus-numbers strong { font-size: 30px; }
 }
+
+.major-leagues { min-width: 0; }
+.major-leagues-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.major-leagues-heading h2 { font-size: 19px; font-weight: 700; letter-spacing: -.03em; }
+.major-leagues-heading a { font-size: 13px; font-weight: 600; color: var(--muted); }
+.major-leagues-list { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+.major-league-link { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; border: 1px solid var(--border); background: white; color: var(--ink); padding: 9px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; }
+.major-league-link:hover { border-color: var(--live); }
