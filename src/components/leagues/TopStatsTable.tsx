@@ -1,3 +1,5 @@
+import { Media } from "../home/Media";
+import Link from "../ui/Link";
 import { PlayerStatWithTeam } from "@/lib/providers/types";
 
 export function TopStatsTable({
@@ -18,41 +20,34 @@ export function TopStatsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="border-b border-border bg-background/50 px-4 py-3 text-xs font-semibold text-foreground">
-        {title}
-      </div>
-      <table className="w-full text-left text-xs">
+    <section className="panel">
+      <h2>{title}</h2>
+      <table className="mini-table leaders-table">
         <thead>
-          <tr className="border-b border-border text-[11px] uppercase tracking-wider text-muted">
-            <th className="px-4 py-2.5 font-medium">#</th>
-            <th className="px-4 py-2.5 font-medium">Player</th>
-            <th className="px-4 py-2.5 font-medium">Team</th>
-            <th className="px-4 py-2.5 text-right font-medium">
-              {valueLabel}
-            </th>
+          <tr>
+            <th>#</th>
+            <th>Player</th>
+            <th>{valueLabel}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/60">
+        <tbody>
           {rows.map((row) => (
-            <tr
-              key={`${row.statType}-${row.playerName}-${row.teamId}`}
-              className="hover:bg-background/40"
-            >
-              <td className="px-4 py-3 font-mono text-muted tabular-nums">
-                {row.rank}
+            <tr key={row.statType + row.playerName + row.teamId}>
+              <td>{row.rank}</td>
+              <td>
+                <Link href={"/teams/" + row.team.id}>
+                  <Media src={row.team.logoUrl} />
+                  <span>
+                    {row.playerName}
+                    <small className="block text-muted">{row.team.name}</small>
+                  </span>
+                </Link>
               </td>
-              <td className="px-4 py-3 font-medium text-foreground">
-                {row.playerName}
-              </td>
-              <td className="px-4 py-3 text-muted">{row.team.shortName}</td>
-              <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-accent">
-                {row.value}
-              </td>
+              <td>{row.value}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 }

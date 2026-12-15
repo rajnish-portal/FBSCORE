@@ -34,9 +34,9 @@ const COL_SPAN_CLASS: Record<WidgetColSpan, string> = {
 };
 
 const ROW_HEIGHT_CLASS: Record<WidgetRowSpan, string> = {
-  1: "min-h-[220px]",
-  2: "min-h-[380px] max-h-[480px]",
-  3: "min-h-[540px] max-h-[680px]",
+  1: "lg:min-h-[220px] max-h-[350px]",
+  2: "lg:min-h-[380px] max-h-[480px]",
+  3: "lg:min-h-[540px] max-h-[680px]",
 };
 
 export function WidgetTile({
@@ -105,7 +105,7 @@ export function WidgetTile({
       onDrop={() => onDrop(widget.id)}
       className={`col-span-1 ${COL_SPAN_CLASS[widget.colSpan]} ${
         ROW_HEIGHT_CLASS[widget.rowSpan]
-      } relative flex flex-col overflow-hidden rounded-2xl border bg-surface transition-colors duration-150 ${
+      } relative min-w-0 flex flex-col overflow-hidden rounded-3xl border bg-surface transition-colors duration-150 ${
         isEditMode
           ? "border-accent/40 ring-1 ring-accent/20"
           : "border-border hover:border-foreground/20"
@@ -128,7 +128,7 @@ export function WidgetTile({
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {headerRight}
           {isEditMode && (
             <div className="flex items-center gap-1">

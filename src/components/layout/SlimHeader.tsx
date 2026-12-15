@@ -1,14 +1,14 @@
 "use client";
 
-import { Check, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Settings, Check, Pencil, Plus, RotateCcw } from "lucide-react";
 import { useBoard } from "@/lib/board/BoardContext";
 
 export function BoardToolbar() {
   const { isEditMode, toggleEditMode, setAddModalOpen, resetLayout } = useBoard();
   return (
-    <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3 sm:px-6">
+    <header className="panel spread">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Your board</h1>
+        <h1 className="section-title flex items-center gap-2"><Settings size={22}/>Settings</h1>
         <p className="mt-1 text-sm text-muted">Customize your widgets on this device.</p>
       </div>
       <div className="flex flex-wrap gap-2">

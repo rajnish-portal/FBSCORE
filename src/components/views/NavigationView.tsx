@@ -8,6 +8,9 @@ export function NavigationView({data}:{data:Overview}) {
       competitions={competitions}
       teams={teams}
       players={players.map(({ id, name, team }) => ({ id, name, club: team.name }))}
+      fixtures={[...live,...data.upcoming,...results].map(m=>({
+        id:m.id, name:m.homeTeam.name+" vs "+m.awayTeam.name, club:m.competition.name+" · "+m.kickoffUtc.slice(0,10)
+      }))}
       updates={[...live, ...results].slice(0, 6).map((match) => ({
         id: match.id,
         competition: match.competition.name,

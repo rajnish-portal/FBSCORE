@@ -1,7 +1,7 @@
 import Link from "@/components/ui/Link";
 import { MatchWithRelations } from "@/lib/providers/types";
 import { groupMatchesByCompetition } from "@/lib/utils/format";
-import { MatchRow } from "@/components/matches/MatchRow";
+import { ScoreCard } from "@/components/home/ScoreStrip";
 import { EmptyState } from "@/components/ui/States";
 
 export function ResultsWidget({ matches }: { matches: MatchWithRelations[] }) {
@@ -29,7 +29,7 @@ export function ResultsWidget({ matches }: { matches: MatchWithRelations[] }) {
           </Link>
           <div className="space-y-1.5">
             {group.matches.map((m) => (
-              <MatchRow key={m.id} match={m} />
+              <div className="widget-score" key={m.id}><ScoreCard match={m}/></div>
             ))}
           </div>
         </div>

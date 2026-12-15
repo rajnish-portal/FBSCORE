@@ -35,7 +35,7 @@ export function AddWidgetModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-16 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex overflow-y-auto items-start justify-center bg-black/75 px-4 py-8 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Add dashboard widget"
@@ -71,7 +71,7 @@ export function AddWidgetModal({
               <select
                 value={selectedComp}
                 onChange={(e) => setSelectedComp(e.target.value)}
-                className="min-h-[40px] rounded-lg border border-border bg-surface px-3 text-xs text-foreground focus:border-accent focus:outline-none"
+                className="min-h-[44px] max-w-full rounded-full border border-border bg-surface px-3 text-xs text-foreground focus:border-accent focus:outline-none"
               >
                 {competitions.map((c) => (
                   <option key={c.id} value={c.id}>

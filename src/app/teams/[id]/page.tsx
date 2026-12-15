@@ -1,3 +1,4 @@
+import {LoadingState} from "@/components/ui/States";
 import {TeamView} from "@/components/views/TeamView";
 import { Suspense } from "react";
 import {notFound} from "next/navigation";
@@ -21,5 +22,5 @@ async function PageContent({params}:{params:Promise<{id:string}>}){
 }
 
 export default function Page(props:{params:Promise<{id:string}>}) {
-  return <Suspense fallback={<div role="status" className="rounded-3xl bg-white p-6 text-muted">Loading…</div>}><PageContent {...props}/></Suspense>;
+  return <Suspense fallback={<LoadingState/>}><PageContent {...props}/></Suspense>;
 }

@@ -1,4 +1,5 @@
 .dashboard {
+  font-family: var(--heading);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
@@ -46,7 +47,7 @@
 .hero-link:hover span { background: var(--lime); }
 .focus-panel {
   padding: clamp(18px, 1.65vw, 28px);
-  background: linear-gradient(120deg, #258bd9, #3e9ee7);
+  background: var(--feature);
   gap: 13px;
 }
 .focus-top, .focus-bottom, .score-header, .card-heading, .score-meta {

@@ -8,7 +8,7 @@ export interface Player {
   goals:number|null; assists:number|null; appearances:number|null; minutes:number|null;
   nationality:string|null; position:string|null; yellow:number|null; red:number|null;
 }
-export interface Article {url:string;headline:string;image:string|null;published:string;category:string;source:string}
+export interface Article {summary?:string;url:string;headline:string;image:string|null;published:string;category:string;source:string}
 export interface Overview {
   competitions:Competition[];teams:Team[];live:MatchWithRelations[];upcoming:MatchWithRelations[];results:MatchWithRelations[];
   standings:StandingRowWithTeam[];players:Player[];news:Article[];updated:string|null;unavailable:boolean;

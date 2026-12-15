@@ -1,7 +1,7 @@
 import Link from "@/components/ui/Link";
 import { MatchWithRelations } from "@/lib/providers/types";
 import { groupMatchesByCompetition } from "@/lib/utils/format";
-import { MatchRow } from "@/components/matches/MatchRow";
+import { ScoreCard } from "@/components/home/ScoreStrip";
 import { EmptyState } from "@/components/ui/States";
 
 export function LiveMatchesWidget({
@@ -35,11 +35,7 @@ export function LiveMatchesWidget({
           </Link>
           <div className="space-y-1.5">
             {group.matches.map((match) => (
-              <MatchRow
-                key={match.id}
-                match={match}
-                flashGoal={flashedIds.has(match.id)}
-              />
+              <div key={match.id} className={flashedIds.has(match.id)?"widget-score animate-goal-flash":"widget-score"}><ScoreCard match={match}/></div>
             ))}
           </div>
         </div>

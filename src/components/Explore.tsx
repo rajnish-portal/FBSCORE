@@ -1,52 +1,269 @@
 "use client";
-import {playerSnapshotDate} from "@/lib/majorLeagues";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import Link from "@/components/ui/Link";
-import {useState} from "react";
-import type {Overview,Player} from "@/lib/football";
-import {Photo} from "./ui/Photo";
-import {MatchRow} from "./matches/MatchRow";
-import {StandingsTable} from "./leagues/StandingsTable";
-import {formatLocalDateKey,formatLocalDateLabel} from "@/lib/utils/format";
-import {useHydrated} from "@/lib/utils/useHydrated";
-import {LastUpdated} from "./matches/LastUpdated";
+import type { Article, Overview, Player } from "@/lib/publicFootball";
+import { playerSnapshotDate } from "@/lib/majorLeagues";
+import { Banner, includes, None, options, Picker, Pills, SearchField, Spotlight } from "./ui/Directory";
+import { MatchDate, Media } from "./home/Media";
+import { MatchBrowser } from "./matches/MatchBrowser";
+import { Statistics } from "./views/Statistics";
 
-const pill="rounded-full border border-border bg-white px-4 py-3 text-sm max-w-full";
-const tile="flex items-center gap-4 rounded-3xl bg-white p-5 hover:shadow-md transition-shadow min-w-0";
-const grid="grid gap-3 md:grid-cols-2 xl:grid-cols-3";
-const metrics={goals:"Goals",assists:"Assists",appearances:"Appearances",minutes:"Minutes",yellow:"Yellow cards",red:"Red cards",table:"Team standings"};
-export function Person({p}:{p:Player}){
- return <Link className={tile} href={"/players/"+p.id}><Photo src={p.photo} size={62}/><div className="min-w-0"><strong>{p.name}</strong><p className="text-sm text-muted">{p.team.name} · {p.competition.name}</p><p className="mt-2 text-xs font-medium">{p.goals??"–"} goals · {p.assists??"–"} assists{p.appearances!=null&&" · "+p.appearances+" apps"}</p></div></Link>
+export function Person({ p, metric = "goals" }: { p: Player; metric?: "goals" | "assists" }) {
+  return (
+    <Link className="entity person" href={"/players/" + p.id} prefetch={false}>
+      <Media type="player" src={p.photo} />
+      <div>
+        <strong>{p.name}</strong>
+        <small>
+          <Media src={p.team.logoUrl} />
+          {p.team.name}
+        </small>
+        <small>{[p.position, p.nationality, p.competition.name].filter(Boolean).join(" · ")}</small>
+      </div>
+      <span className="person-stat">
+        <b>{p[metric] ?? "–"}</b>
+        {metric}
+      </span>
+    </Link>
+  );
 }
-export function Explore({kind,data:d}:{kind:string;data:Overview}){
- const [query,search]=useState(""),[league,choose]=useState(""),[day,date]=useState(""),[tab,setTab]=useState("All");
- const ready=useHydrated();
- const [metric,rank]=useState<keyof typeof metrics>("goals");
- const is=(v:string)=>v.toLowerCase().includes(query.toLowerCase().trim());
- const matches=[...d.live,...d.upcoming,...d.results];
- const tabs=kind==="Matches"?["All","Live","Upcoming","Finished"]:kind==="News"?["All",...new Set(d.news.map(n=>n.category))]:[];
- const relevant=matches.filter(m=>(!league||league===m.competitionId)&&(!day||formatLocalDateKey(m.kickoffUtc)===day)&&is([m.competition.name,m.homeTeam.name,m.awayTeam.name].join(" "))&&(tab==="All"|| (tab==="Live"?["HT","LIVE"].includes(m.status):tab==="Finished"?m.status==="FT":d.upcoming.includes(m))));
- const news=d.news.filter(n=>(tab==="All"||tab===n.category)&&is(n.headline));
- const players=d.players.filter(p=>(!league||league===p.competition.id)&&is(p.name+" "+p.team.name));
- const teams=d.teams.filter(t=>is(t.name+" "+t.country)&&(!league||d.standings.some(r=>r.teamId===t.id&&r.competitionId===league)||matches.some(m=>m.competitionId===league&&[m.homeTeamId,m.awayTeamId].includes(t.id))));
- const rows=d.standings.filter(r=>(league||d.standings[0]?.competitionId)===r.competitionId&&is(r.team.name));
- const empty=<p className="rounded-3xl bg-white p-6 text-muted">No {kind.toLowerCase()} available for this selection.</p>;
- const leaders=metric==="table"?[]:players.filter(p=>p[metric]!=null).sort((a,b)=>Number(b[metric])-Number(a[metric]));
- return <section className="space-y-5 py-3"><h1 className="text-3xl font-bold tracking-tight">{kind}</h1>
- <div className="flex flex-wrap items-center gap-2">
- <input type="search" aria-label={"Search "+kind} placeholder={"Search "+kind.toLowerCase()} value={query} onChange={e=>search(e.target.value)} className={pill}/>
- {kind!=="News"&&<select aria-label="Competition" className={pill} value={league} onChange={e=>choose(e.target.value)}><option value="">{metric==="table"?"Default competition":"All competitions"}</option>{d.competitions.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
- {kind==="Matches"&&<><input aria-label="Match date" type="date" className={pill} value={day} onChange={e=>date(e.target.value)}/>{day&&<button onClick={()=>date("")}>Clear date</button>}<LastUpdated isoTimestamp={d.updated}/></>}
- {kind==="Statistics"&&<select aria-label="Statistic" className={pill} value={metric} onChange={e=>rank(e.target.value as keyof typeof metrics)}>{Object.entries(metrics).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select>}
- </div>
- {kind==="Players"&&league&&players.some(p=>p.id.startsWith("snapshot-player-"))&&playerSnapshotDate(league)&&<p className="text-xs text-muted">Player statistics snapshot · {playerSnapshotDate(league)?.slice(0,10)}</p>}
- {!!tabs.length&&<div className="flex flex-wrap gap-2">{tabs.map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)} className={pill+" aria-pressed:bg-lime"}>{t}</button>)}</div>}
- {kind==="Matches"&&(relevant.length?relevant.map(m=><div key={m.id}><Link className="text-sm text-muted" href={"/leagues/"+m.competitionId}>{m.competition.name} · {ready?formatLocalDateLabel(formatLocalDateKey(m.kickoffUtc)):m.kickoffUtc.slice(0,10)}</Link><MatchRow match={m}/></div>):empty)}
- {kind==="News"&&<div className={grid}>{news.length?news.map(n=><a key={n.url} target="_blank" rel="noopener noreferrer" href={n.url} className="overflow-hidden rounded-3xl bg-white hover:shadow-md">
- {/* eslint-disable-next-line @next/next/no-img-element */}
- {n.image&&<img src={n.image} alt="" className="aspect-video w-full object-cover" loading="lazy"/>}
- <div className="p-5"><p className="mb-2 text-xs text-muted">{n.source} · {n.category} · {ready?new Date(n.published).toLocaleString():n.published.slice(0,10)}</p><strong>{n.headline}</strong></div></a>):empty}</div>}
- {kind==="Teams"&&<div className={grid}>{teams.length?teams.map(t=><Link key={t.id} href={"/teams/"+t.id} className={tile}><Photo src={t.logoUrl} size={42}/><div><strong>{t.name}</strong><p className="text-sm text-muted">{t.country}</p></div></Link>):empty}</div>}
- {kind==="Players"&&<div className={grid}>{players.length?players.map(p=><Person key={p.id} p={p}/>):empty}</div>}
- {kind==="Statistics"&&(metric==="table"?<StandingsTable rows={rows}/>:<div className="space-y-2">{leaders.length?leaders.map((p,i)=><Link key={p.id} href={"/players/"+p.id} className={tile}><span>{i+1}</span><Photo src={p.photo} size={42}/><div className="grow"><b>{p.name}</b><p className="text-sm text-muted">{p.team.name} · {p.competition.name}</p></div><strong>{p[metric]}</strong></Link>):empty}</div>)}
- </section>
+
+function ShowMore({ count, onClick }: { count: number; onClick: () => void }) {
+  return count > 0 ? (
+    <button className="show-more" onClick={onClick}>
+      Show more ({count})
+    </button>
+  ) : null;
+}
+
+function People({ data: d, teams }: { data: Overview; teams: boolean }) {
+  const [query, search] = useState(""),
+    [league, choose] = useState(""),
+    [filter, select] = useState(""),
+    [metric, rank] = useState("Goals");
+  const [limit, show] = useState(36);
+  const field = metric === "Assists" ? "assists" : "goals";
+  const membership = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    function add(team: string, comp: string) {
+      const list = map.get(team) ?? new Set<string>();
+      list.add(comp);
+      map.set(team, list);
+    }
+    for (const row of d.standings) add(row.teamId, row.competitionId);
+    for (const m of [...d.live, ...d.upcoming, ...d.results]) {
+      add(m.homeTeamId, m.competitionId);
+      add(m.awayTeamId, m.competitionId);
+    }
+    for (const p of d.players) add(p.team.id, p.competition.id);
+    return map;
+  }, [d]);
+  const priority = useMemo(() => {
+    const priority = new Map<string, number>();
+    for (const competition of d.competitions) {
+      for (const row of d.standings)
+        if (row.competitionId === competition.id && !priority.has(row.teamId))
+          priority.set(row.teamId, priority.size);
+    }
+    return priority;
+  }, [d]);
+  const clubs = d.teams
+    .filter((t) => !league || membership.get(t.id)?.has(league))
+    .sort((a, b) => (priority.get(a.id) ?? Infinity) - (priority.get(b.id) ?? Infinity));
+  const byId = new Map(d.competitions.map((c) => [c.id, c]));
+  const clubInfo = clubs.map((t) => {
+    const c = byId.get(league || membership.get(t.id)?.values().next().value || "");
+    return { t, c, country: t.country || c?.country || "" };
+  });
+  const teamRows = clubInfo.filter(
+    ({ t, country }) => (!filter || country === filter) && includes(t.name + " " + country, query),
+  );
+  const eligible = d.players.filter((p) => !league || p.competition.id === league);
+  const playerRows = eligible
+    .filter((p) => (!filter || p.team.id === filter) && includes(p.name + " " + p.team.name, query))
+    .sort((a, b) => (b[field] ?? -1) - (a[field] ?? -1));
+  const teamOptions = [...new Map(eligible.map((p) => [p.team.id, p.team])).values()].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const label = teams ? "Teams" : "Players",
+    count = teams ? teamRows.length : playerRows.length;
+  const featured = teamRows[0]?.t,
+    top = playerRows[0];
+  const snapshot = league && playerSnapshotDate(league);
+  return (
+    <section className="directory">
+      <Banner title={label} subtitle={byId.get(league)?.name ?? "All competitions"}>
+        {teams
+          ? featured && (
+              <Spotlight
+                name={featured.name}
+                src={featured.logoUrl}
+                href={"/teams/" + featured.id}
+                caption="Featured team"
+              />
+            )
+          : top && (
+              <Spotlight
+                player
+                name={top.name}
+                src={top.photo}
+                href={"/players/" + top.id}
+                caption={top[field] != null ? top[field] + " " + field : top.team.name}
+              />
+            )}
+      </Banner>
+      <div className="tools">
+        <div className="filters">
+          <SearchField
+            name={label}
+            value={query}
+            onChange={(v) => {
+              search(v);
+              show(36);
+            }}
+          />
+          <Picker
+            label="Competition"
+            items={d.competitions}
+            placeholder="All competitions"
+            value={league}
+            onChange={(v) => {
+              choose(v);
+              select("");
+              show(36);
+            }}
+          />
+          <Picker
+            label={teams ? "Country" : "Team"}
+            items={teams ? options(clubInfo.map((r) => r.country)) : teamOptions}
+            placeholder={teams ? "All countries" : "All teams"}
+            value={filter}
+            onChange={(v) => {
+              select(v);
+              show(36);
+            }}
+          />
+        </div>
+        {!teams && (
+          <div className="spread">
+            <Pills items={["Goals", "Assists"]} label="Rank players by" value={metric} onChange={rank} />
+            {snapshot && (
+              <small className="caption">
+                Player statistics · <MatchDate date={snapshot} />
+              </small>
+            )}
+          </div>
+        )}
+      </div>
+      {!count ? (
+        <None name={label.toLowerCase()} />
+      ) : (
+        <div className="entity-grid">
+          {teams
+            ? teamRows.slice(0, limit).map(({ t, c, country }) => (
+                <Link prefetch={false} key={t.id} href={"/teams/" + t.id} className="entity">
+                  <Media src={t.logoUrl} />
+                  <div>
+                    <strong>{t.name}</strong>
+                    {country && <small>{country}</small>}
+                    {c && <small>{c.name}</small>}
+                  </div>
+                  <ChevronRight size={17} />
+                </Link>
+              ))
+            : playerRows.slice(0, limit).map((p) => <Person key={p.id} p={p} metric={field} />)}
+        </div>
+      )}
+      <ShowMore count={count - limit} onClick={() => show(limit + 36)} />
+    </section>
+  );
+}
+
+function Story({ article: a, featured = false }: { article: Article; featured?: boolean }) {
+  return (
+    <a
+      className={featured ? "story feature-story" : "story"}
+      href={a.url}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Media type="article" src={a.image} />
+      <div>
+        <small>
+          {a.source} · {a.category} · <MatchDate date={a.published} /> ·{" "}
+          <MatchDate date={a.published} format="time" />
+        </small>
+        <h2>
+          {a.headline} <ArrowUpRight size={17} />
+        </h2>
+        {a.summary && <p>{a.summary}</p>}
+      </div>
+    </a>
+  );
+}
+function News({ news }: { news: Article[] }) {
+  const [query, search] = useState(""),
+    [tab, setTab] = useState("All");
+  const rows = new Map(
+    news
+      .filter(
+        (a) =>
+          a.url.startsWith("https://") &&
+          (tab === "All" || tab === a.category) &&
+          includes(a.headline + " " + a.source, query),
+      )
+      .map((a) => [a.url, a]),
+  );
+  const [featured, ...rest] = rows.values();
+  return (
+    <section className="directory">
+      <h1 className="section-title">News</h1>
+      {featured && <Story featured article={featured} />}
+      <div className="tools">
+        <div className="filters">
+          <SearchField name="News" value={query} onChange={search} />
+          <Pills
+            label="News categories"
+            items={[...new Set(["All", "Football", "Transfers", ...news.map((n) => n.category)])]}
+            value={tab}
+            onChange={setTab}
+          />
+        </div>
+      </div>
+      {!featured ? (
+        <None name="articles" />
+      ) : (
+        <div className="entity-grid news-grid">
+          {rest.map((a) => (
+            <Story key={a.url} article={a} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Explore({
+  kind,
+  data,
+  initial,
+  refresh,
+}: {
+  kind: string;
+  data: Overview;
+  initial?: string;
+  refresh?: () => Promise<void>;
+}) {
+  switch (kind) {
+    case "News":
+      return <News news={data.news} />;
+    case "Statistics":
+      return <Statistics data={data} />;
+    case "Players":
+    case "Teams":
+      return <People key={kind} teams={kind === "Teams"} data={data} />;
+    default:
+      return <MatchBrowser data={data} initial={initial} refresh={refresh} />;
+  }
 }

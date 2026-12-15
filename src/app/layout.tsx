@@ -10,6 +10,8 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
+import "./dashboard.css";
+import "./pages.css";
 import { SportScoreAttribution } from "@/components/ui/SportScoreAttribution";
 import { getOverview } from "@/lib/football";
 

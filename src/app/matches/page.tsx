@@ -1,3 +1,4 @@
+import {LoadingState} from "@/components/ui/States";
 import { Suspense } from "react";
 import {connection} from "next/server";
 import {Explore} from "@/components/Explore";
@@ -8,5 +9,5 @@ async function PageContent(){
 }
 
 export default function Page() {
-  return <Suspense fallback={<div role="status" className="rounded-3xl bg-white p-6 text-muted">Loading…</div>}><PageContent /></Suspense>;
+  return <Suspense fallback={<LoadingState/>}><PageContent /></Suspense>;
 }

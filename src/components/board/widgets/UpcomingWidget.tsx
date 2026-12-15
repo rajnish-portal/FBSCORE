@@ -8,7 +8,7 @@ import {
   formatLocalDateLabel,
   groupMatchesByCompetition,
 } from "@/lib/utils/format";
-import { MatchRow } from "@/components/matches/MatchRow";
+import { ScoreCard } from "@/components/home/ScoreStrip";
 import { EmptyState } from "@/components/ui/States";
 
 export function UpcomingWidget({
@@ -92,7 +92,7 @@ export function UpcomingWidget({
               </Link>
               <div className="space-y-1.5">
                 {group.matches.map((m) => (
-                  <MatchRow key={m.id} match={m} />
+                  <div className="widget-score" key={m.id}><ScoreCard match={m}/></div>
                 ))}
               </div>
             </div>
@@ -106,7 +106,7 @@ export function UpcomingWidget({
             Postponed &amp; Cancelled
           </p>
           {disrupted.map((m) => (
-            <MatchRow key={m.id} match={m} />
+            <div className="widget-score" key={m.id}><ScoreCard match={m}/></div>
           ))}
         </div>
       )}

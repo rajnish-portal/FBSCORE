@@ -1,6 +1,8 @@
 import type {Metadata} from "next";
 import "../original-app/globals.css";
 import "../original-app/dashboard.css";
+import "../original-app/pages.css";
+
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";

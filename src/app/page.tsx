@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getOverview } from "@/lib/football";
 import { LoadingState } from "@/components/ui/States";
-import "./dashboard.css";
+
 
 async function Dashboard() {
   await connection();

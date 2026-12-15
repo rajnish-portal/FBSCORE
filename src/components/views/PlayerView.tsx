@@ -1,9 +1,43 @@
-import Link from "@/components/ui/Link";
-import {Photo} from "@/components/ui/Photo";
-import type {Player} from "@/lib/publicFootball";
-export function PlayerView({p}:{p:Player}) {
- return <article className="space-y-5">
- <section className="flex flex-wrap items-center gap-6 rounded-3xl bg-white p-8"><Photo src={p.photo} size={112}/><div><p className="text-sm text-muted">{[p.position,p.nationality].filter(Boolean).join(" · ")}</p><h1 className="mb-3 text-3xl font-bold">{p.name}</h1><Link href={"/teams/"+p.team.id} className="inline-flex items-center gap-2 font-semibold"><Photo src={p.team.logoUrl} size={22}/>{p.team.name} ↗</Link></div></section>
- <Link className="block text-xl font-semibold" href={"/leagues/"+p.competition.id}>{p.competition.name} · {p.season} ↗</Link>
- <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">{Object.entries({Goals:p.goals,Assists:p.assists,Appearances:p.appearances,Minutes:p.minutes,"Yellow cards":p.yellow,"Red cards":p.red}).map(([k,v])=>v!=null&&<div key={k} className="rounded-3xl bg-white p-6"><dt className="text-sm text-muted">{k}</dt><dd className="mt-4 text-4xl font-semibold">{v}</dd></div>)}</dl></article>
+import Link from "../ui/Link";
+import { Banner, Metrics } from "../ui/Directory";
+import { Media } from "../home/Media";
+import type { Player } from "@/lib/publicFootball";
+
+export function PlayerView({ p }: { p: Player }) {
+  return (
+    <article className="directory">
+      <Banner title={p.name} subtitle={[p.position, p.nationality, p.team.name].filter(Boolean).join(" · ")}>
+        <Media src={p.photo} type="player" />
+      </Banner>
+      <div className="entity-grid">
+        <Link href={"/teams/" + p.team.id} className="entity">
+          <Media src={p.team.logoUrl} />
+          <div>
+            <small>Team</small>
+            <strong>{p.team.name} ↗</strong>
+          </div>
+        </Link>
+        <Link href={"/leagues/" + p.competition.id} className="entity">
+          <Media src={p.competition.logoUrl} />
+          <div>
+            <small>Competition</small>
+            <strong>{p.competition.name} ↗</strong>
+          </div>
+        </Link>
+      </div>
+      <section className="panel">
+        <h2>Season statistics · {p.season}</h2>
+        <Metrics
+          values={{
+            Goals: p.goals,
+            Assists: p.assists,
+            Appearances: p.appearances,
+            Minutes: p.minutes,
+            "Yellow cards": p.yellow,
+            "Red cards": p.red,
+          }}
+        />
+      </section>
+    </article>
+  );
 }

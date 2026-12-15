@@ -1,126 +1,119 @@
 "use client";
-
 import { useState } from "react";
-import {
+import type {
+  Competition,
   MatchWithRelations,
   PlayerStatWithTeam,
   ProviderCapabilities,
   StandingRowWithTeam,
 } from "@/lib/providers/types";
-import { StandingsTable } from "@/components/leagues/StandingsTable";
-import { TopStatsTable } from "@/components/leagues/TopStatsTable";
-import { MatchRow } from "@/components/matches/MatchRow";
-import { EmptyState } from "@/components/ui/States";
+import { snapshotUpdated } from "@/lib/majorLeagues";
+import { StandingsTable } from "./StandingsTable";
+import { TopStatsTable } from "./TopStatsTable";
+import { ScoreCard } from "../home/ScoreStrip";
+import { MatchDate, Media } from "../home/Media";
+import { Banner, Metrics, None, Pills } from "../ui/Directory";
+import Link from "../ui/Link";
 
-interface LeagueDetailClientProps {
+interface Props {
+  competition: Competition;
   capabilities: ProviderCapabilities;
   standings: StandingRowWithTeam[];
   matches: MatchWithRelations[];
   topScorers: PlayerStatWithTeam[];
   topAssists: PlayerStatWithTeam[];
 }
-
-type TabKey = "table" | "fixtures" | "scorers" | "assists";
-
 export function LeagueDetailClient({
+  competition: c,
   capabilities,
   standings,
   matches,
   topScorers,
   topAssists,
-}: LeagueDetailClientProps) {
-  const tabs: { key: TabKey; label: string; visible: boolean }[] = [
-    {
-      key: "table",
-      label: "Table",
-      visible: capabilities.standings && standings.length > 0,
-    },
-    {
-      key: "fixtures",
-      label: "Fixtures & Results",
-      visible: matches.length > 0,
-    },
-    {
-      key: "scorers",
-      label: "Top Scorers",
-      visible: topScorers.length > 0,
-    },
-    {
-      key: "assists",
-      label: "Top Assists",
-      visible: capabilities.topAssists && topAssists.length > 0,
-    },
-  ];
-
-  const visibleTabs = tabs.filter((t) => t.visible);
-  const [activeTab, setActiveTab] = useState<TabKey>(
-    visibleTabs[0]?.key ?? "fixtures"
-  );
-
-  if (visibleTabs.length === 0) {
-    return (
-      <EmptyState
-        title="No competition data yet"
-        description="Standings, fixtures, and player stats will appear once synced."
-      />
+}: Props) {
+  const [tab, setTab] = useState("");
+  const fixtures = matches
+    .filter((m) => m.status !== "FT")
+    .sort((a, b) => Date.parse(a.kickoffUtc) - Date.parse(b.kickoffUtc));
+  const results = matches
+    .filter((m) => m.status === "FT")
+    .sort((a, b) => Date.parse(b.kickoffUtc) - Date.parse(a.kickoffUtc));
+  const panels = new Map<string, React.ReactNode>();
+  if (capabilities.standings && standings.length)
+    panels.set("Standings", <StandingsTable rows={standings} />);
+  for (const [label, list] of [
+    ["Fixtures", fixtures],
+    ["Results", results],
+  ] as const) {
+    if (list.length)
+      panels.set(
+        label,
+        <div className="match-grid">
+          {list.map((m) => (
+            <ScoreCard key={m.id} match={m} detailed />
+          ))}
+        </div>,
+      );
+  }
+  if (topScorers.length)
+    panels.set("Top scorers", <TopStatsTable title="Top scorers" valueLabel="Goals" rows={topScorers} />);
+  if (capabilities.topAssists && topAssists.length)
+    panels.set("Top assists", <TopStatsTable title="Top assists" valueLabel="Assists" rows={topAssists} />);
+  if (standings.length) {
+    const groups = [...new Set(standings.map((r) => r.groupName))];
+    panels.set(
+      "Statistics",
+      <div className="tables">
+        {groups.map((group) => {
+          const list = standings.filter((r) => r.groupName === group);
+          return (
+            <section className="panel" key={group}>
+              <h2>{group || "Overall"}</h2>
+              <Metrics
+                values={{
+                  Teams: list.length,
+                  "Goals scored": list.reduce((n, r) => n + r.gf, 0),
+                  "Most wins": Math.max(...list.map((r) => r.won)),
+                  "Most points": Math.max(...list.map((r) => r.points)),
+                }}
+              />
+            </section>
+          );
+        })}
+      </div>,
     );
   }
-
+  const selected = panels.has(tab) ? tab : [...panels.keys()][0];
+  const updated = snapshotUpdated(c.id);
   return (
-    <div className="space-y-6">
-      <div
-        className="flex items-center gap-2 overflow-x-auto border-b border-border pb-3"
-        role="tablist"
-      >
-        {visibleTabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`min-h-[44px] shrink-0 rounded-full border px-4 text-xs font-medium transition-colors duration-150 ${
-              activeTab === tab.key
-                ? "border-accent bg-accent/10 text-accent"
-                : "border-border bg-surface text-muted hover:text-foreground"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {activeTab === "table" && <StandingsTable rows={standings} />}
-
-      {activeTab === "fixtures" &&
-        (matches.length === 0 ? (
-          <EmptyState
-            title="No matches yet"
-            description="No fixtures or results are currently available for this competition."
-          />
-        ) : (
-          <div className="space-y-2">
-            {matches.map((match) => (
-              <MatchRow key={match.id} match={match} showEvents />
-            ))}
+    <section className="directory">
+      <Link className="caption" href="/leagues">
+        ← All competitions
+      </Link>
+      <Banner title={c.name} subtitle={[c.country, "Season " + c.currentSeason].filter(Boolean).join(" · ")}>
+        <Media src={c.logoUrl} />
+      </Banner>
+      {c.description && <p>{c.description}</p>}
+      {panels.size ? (
+        <>
+          <div className="tools">
+            <Pills
+              label="Competition details"
+              value={selected}
+              items={[...panels.keys()]}
+              onChange={setTab}
+            />
+            {updated && (
+              <small className="caption">
+                Standings snapshot · <MatchDate date={updated} />
+              </small>
+            )}
           </div>
-        ))}
-
-      {activeTab === "scorers" && (
-        <TopStatsTable
-          title="Top Scorers"
-          valueLabel="Goals"
-          rows={topScorers}
-        />
+          {panels.get(selected)}
+        </>
+      ) : (
+        <None name="competition data" />
       )}
-
-      {activeTab === "assists" && capabilities.topAssists && (
-        <TopStatsTable
-          title="Top Assists"
-          valueLabel="Assists"
-          rows={topAssists}
-        />
-      )}
-    </div>
+    </section>
   );
 }
