@@ -51,12 +51,15 @@ export interface Team {
 }
 
 export interface LineupPlayer {
+  slug?: string;
+  captain?: boolean;
   number: number | null;
   name: string;
   position: "" | "GK" | "DEF" | "MID" | "FWD";
 }
 
 export interface TeamLineup {
+  confirmed?: boolean;
   formation: string;
   startingXi: LineupPlayer[];
   substitutes: LineupPlayer[];

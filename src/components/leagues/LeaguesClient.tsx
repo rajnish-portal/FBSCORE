@@ -28,7 +28,7 @@ export function LeaguesClient({ competitions }: { competitions: Competition[] })
           <Spotlight
             href={"/leagues/" + featured.id}
             name={featured.name}
-            src={featured.logoUrl}
+            competitionId={featured.externalId}
             caption="Featured competition"
           />
         )}
@@ -63,7 +63,7 @@ export function LeaguesClient({ competitions }: { competitions: Competition[] })
             <h2>{region}</h2>
             {items.map((c) => (
               <Link key={c.id} href={"/leagues/" + c.id} className="entity" prefetch={false}>
-                <Media src={c.logoUrl} />
+                <Media id={c.externalId} />
                 <div>
                   <strong>{c.name}</strong>
                   <small>Season {c.currentSeason}</small>

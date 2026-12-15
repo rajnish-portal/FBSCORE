@@ -1,28 +1,7 @@
-import { getSupabaseAdmin, logSyncRun, requestFeed } from "../_shared/supabaseAdmin.ts";
+import { getSupabaseAdmin, logSyncRun } from "../_shared/supabaseAdmin.ts";
 import { syncMatches } from "../_shared/matches.ts";
 import { syncStandings } from "../_shared/standings.ts";
 import { fetchJsonWithBackoff } from "../_shared/sportscore.ts";
-
-interface Article {
-  headline: string;
-  published: string;
-  images?: {url:string}[];
-  links?: {web?: {href:string}};
-}
-async function syncNews() {
-  const response = await requestFeed("https://site.api.espn.com/apis/site/v2/sports/soccer/all/news");
-  if (!response.ok) throw new Error("News HTTP " + response.status);
-  const { articles } = await response.json() as { articles: Article[] };
-  const rows = articles.flatMap(a => {
-    const url = a.links?.web?.href;
-    if (!url || !/^https:\/\/(www\.)?espn\.com\//.test(url)) return [];
-    const category = /transfer|signing|loan deal/i.test(a.headline) ? "Transfers"
-      : /beat |win |draw |defeat|victory/i.test(a.headline) ? "Match reports" : "Football";
-    return [{url, headline:a.headline, published:a.published, image:a.images?.[0]?.url ?? null, category, source:"ESPN"}];
-  });
-  if (rows.length) await getSupabaseAdmin().from("football_news").upsert(rows,{onConflict:"url"}).throwOnError();
-  return rows.length;
-}
 
 async function syncDetails() {
   const db = getSupabaseAdmin();
@@ -49,6 +28,8 @@ Deno.serve(async req => {
   if (allowed !== true) return new Response("Unauthorized",{status:401});
   const job = new URL(req.url).searchParams.get("job");
   if (!job || !["matches","standings","news","details"].includes(job)) return new Response("Unknown job",{status:400});
+  // Older schedules can still call this job. Do not import publisher content.
+  if (job === "news") return Response.json({queued:false,disabled:true});
   EdgeRuntime.waitUntil(executeJob(job, db));
   return Response.json({queued:true},{status:202});
 });
@@ -56,11 +37,11 @@ Deno.serve(async req => {
 async function executeJob(job: string, db: ReturnType<typeof getSupabaseAdmin>) {
   if (job === "matches") return syncMatches();
   if (job === "standings") return syncStandings();
-  if (job !== "news" && job !== "details") return new Response("Unknown job",{status:400});
-  const run = {job_name:"sync-"+job, started_at:new Date().toISOString(), provider:job==="news"?"espn":"sportscore"};
+  if (job !== "details") return new Response("Unknown job",{status:400});
+  const run = {job_name:"sync-"+job, started_at:new Date().toISOString(), provider:"sportscore"};
   try {
-    const n = job === "news" ? await syncNews() : await syncDetails();
-    await logSyncRun(db,{...run,status:"SUCCESS",requests_used:job==="news"?1:n,rows_upserted:n});
+    const n = await syncDetails();
+    await logSyncRun(db,{...run,status:"SUCCESS",requests_used:n,rows_upserted:n});
     return Response.json({rows:n});
   } catch(error) {
     await logSyncRun(db,{...run,status:"ERROR",requests_used:1,rows_upserted:0,error_message:String(error)});

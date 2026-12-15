@@ -31,7 +31,6 @@ const empty: Overview = {
   results: [],
   standings: [],
   players: [],
-  news: [],
   updated: null,
   unavailable: false,
 };
@@ -177,14 +176,13 @@ export function StaticSite() {
       matches: "Matches",
       teams: "Teams",
       players: "Players",
-      news: "News",
       statistics: "Statistics",
       results: "Matches",
       upcoming: "Matches",
     };
     content = (
       <Explore
-        initial={path === "results" ? "Finished" : path === "upcoming" ? "Upcoming" : "All"}
+        initial={(path === "results" || path === "news") ? "Finished" : path === "upcoming" ? "Upcoming" : "All"}
         refresh={manualRefresh}
         key={path}
         kind={kind[path] ?? "Matches"}

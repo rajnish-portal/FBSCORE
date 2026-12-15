@@ -2,24 +2,13 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Newspaper, Shield, UserRound } from "lucide-react";
+import teams from "../../../public/assets/teams/mapping.json";
+import players from "../../../public/assets/players/mapping.json";
+import { Photo } from "../ui/Photo";
 import { useHydrated } from "@/lib/utils/useHydrated";
 
-interface MediaProps {
-  src: string | null;
-  type?: "team" | "player" | "article";
-}
-
-export function Media({ src, type = "team" }: MediaProps) {
-  const [failed, setFailed] = useState<string | null>(null);
-  const Fallback = type === "article" ? Newspaper : type === "player" ? UserRound : Shield;
-  return (
-    <span aria-hidden className={`media media-${type}`}>
-      {src && src !== failed && /^https?:\/\//i.test(src) ? (
-        <Image src={src} alt="" unoptimized fill onError={() => setFailed(src)} />
-      ) : <Fallback size="60%" />}
-    </span>
-  );
+export function Media({id}: {id:string}) {
+  return <span aria-hidden className="media media-team"><Photo id={id} /></span>;
 }
 
 export function MatchDate({ date, format = "date" }: {
@@ -36,4 +25,39 @@ export function MatchDate({ date, format = "date" }: {
   return <time dateTime={date}>{new Intl.DateTimeFormat("en-GB", {
     ...options, timeZone: hydrated ? undefined : "UTC",
   }).format(value)}</time>;
+}
+
+type BadgeProps = {
+  id: string;
+  size?: number;
+  full?: boolean;
+  side?: "home" | "away" | "default";
+};
+
+type Asset = { src?: string; compact?: string; file?: string };
+const artwork: Record<"teams" | "players", Record<string, Asset>> = { teams, players };
+
+function Artwork({ id, kind, size, full, side = "default" }: BadgeProps & { kind: "teams" | "players" }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const entry = artwork[kind][id];
+  const badge = kind === "teams";
+  const path = (!full && entry?.compact) || entry?.src ||
+    (entry?.file ? "/assets/" + kind + "/" + entry.file : null);
+  const src = path && path !== failed ? path : badge ? "/assets/fallback/teams/" + side + ".svg" : "/assets/fallback/players/silhouette.svg";
+  const label = badge ? "Unofficial FBScore crest" : "Illustrative football avatar";
+  return (
+    <span className={badge ? "media media-team" : "media media-player"}
+      style={size ? { width: size, height: size } : undefined} title={label}>
+      <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + src} alt={label}
+        unoptimized fill onError={() => setFailed(path)} />
+    </span>
+  );
+}
+
+export function PlayerAvatar({ id, size }: { id: string; size?: number }) {
+  return <Artwork id={id} size={size} kind="players" />;
+}
+
+export function TeamBadge(props: BadgeProps) {
+  return <Artwork {...props} kind="teams" />;
 }

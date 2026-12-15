@@ -29,7 +29,7 @@ export function LastUpdated({ isoTimestamp, live=true }: { isoTimestamp: string 
 
   if (!isoTimestamp) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-xs text-amber-800">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-xs text-gold">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Waiting for first sync</span>
       </span>
@@ -43,7 +43,7 @@ export function LastUpdated({ isoTimestamp, live=true }: { isoTimestamp: string 
         <span>Last updated {formatted || "just now"}</span>
       </span>
       {isStale && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] text-amber-800">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] text-gold">
           <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Data is older than 5 minutes</span>
         </span>

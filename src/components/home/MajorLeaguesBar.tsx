@@ -7,6 +7,6 @@ export function MajorLeaguesBar({competitions,discovery=false}:{competitions:Com
  const items=featured.flatMap(slug=>{const c=competitions.find(x=>x.externalId===slug);return c?[c]:[]});
  return <section className="major-leagues" aria-label="Featured competitions">
   <div className="major-leagues-heading"><h2>Major competitions</h2>{!discovery&&<Link href="/leagues">All leagues →</Link>}</div>
-  <div className="major-leagues-list">{items.map(c=><Link key={c.id} href={"/leagues/"+c.id} className="major-league-link"><Photo src={c.logoUrl} size={24}/><span>{labels[c.externalId]??c.name}</span></Link>)}</div>
+  <div className="major-leagues-list">{items.map(c=><Link key={c.id} href={"/leagues/"+c.id} className="major-league-link"><Photo id={c.externalId} size={24}/><span>{labels[c.externalId]??c.name}</span></Link>)}</div>
  </section>;
 }

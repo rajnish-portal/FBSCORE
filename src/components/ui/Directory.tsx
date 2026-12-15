@@ -1,7 +1,7 @@
 import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import Link from "./Link";
-import { Media } from "../home/Media";
+import { Media, TeamBadge, PlayerAvatar } from "../home/Media";
 import { EmptyState } from "./States";
 
 export function Banner({
@@ -22,7 +22,7 @@ export function Banner({
           className="banner-photo"
           aria-hidden
           style={{
-            backgroundImage: 'url("' + (process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + '/football.webp")',
+            backgroundImage: 'url("' + (process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + '/footballer.png")',
           }}
         />
       )}
@@ -38,19 +38,21 @@ export function Banner({
 export function Spotlight({
   href,
   name,
-  src,
+  competitionId,
   caption,
-  player = false,
+  teamId,
+  artworkId,
 }: {
   href: string;
   name: string;
-  src: string | null;
+  competitionId?: string;
   caption: string;
-  player?: boolean;
+  teamId?: string;
+  artworkId?: string;
 }) {
   return (
     <Link className="spotlight" href={href}>
-      <Media src={src} type={player ? "player" : "team"} />
+      {artworkId ? <PlayerAvatar id={artworkId} /> : teamId ? <TeamBadge id={teamId} /> : <Media id={competitionId ?? ""} />}
       <div>
         <small>{caption}</small>
         <strong>{name}</strong>

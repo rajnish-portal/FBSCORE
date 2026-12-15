@@ -1,6 +1,9 @@
+import { TeamLineupColumn } from "../matches/LineupView";
+import { MatchDate } from "../home/Media";
+import { SeasonStats } from "../SeasonStats";
 import Link from "../ui/Link";
 import { Banner, Metrics } from "../ui/Directory";
-import { Media } from "../home/Media";
+import { TeamBadge } from "../home/Media";
 import { Person } from "../Explore";
 import { ScoreCard } from "../home/ScoreStrip";
 import type { Overview } from "@/lib/publicFootball";
@@ -40,6 +43,9 @@ export function Form({ id, results }: { id: string; results: MatchWithRelations[
 
 export function TeamView({ team, matches, d }: { team: Team; matches: MatchWithRelations[]; d: Overview }) {
   const id = team.id;
+  const latest = matches.filter(m => ["LIVE","HT","FT"].includes(m.status) &&
+    (m.homeTeamId === id || m.awayTeamId === id))
+    .sort((a,b) => Date.parse(b.kickoffUtc)-Date.parse(a.kickoffUtc))[0];
   const players = d.players.filter((p) => p.team.id === id);
   const table = d.standings.filter((r) => r.teamId === id);
   const leagues = d.competitions.filter(
@@ -48,8 +54,9 @@ export function TeamView({ team, matches, d }: { team: Team; matches: MatchWithR
   return (
     <div className="directory">
       <Banner title={team.name} subtitle={team.country}>
-        <Media src={team.logoUrl} />
+        <TeamBadge id={team.externalId} full />
       </Banner>
+      <small className="avatar-note">Original FBScore badge · Unofficial</small>
       {!!leagues.length && (
         <div className="filter-pills">
           {leagues.map((c) => (
@@ -70,7 +77,7 @@ export function TeamView({ team, matches, d }: { team: Team; matches: MatchWithR
           <h2>
             {leagues.find((c) => c.id === r.competitionId)?.name} · {r.groupName || "Standings"}
           </h2>
-          <Metrics
+          <SeasonStats league={leagues.find(c=>c.id===r.competitionId)?.externalId} team={team.name}><Metrics
             values={{
               Position: r.position,
               Played: r.played,
@@ -80,9 +87,14 @@ export function TeamView({ team, matches, d }: { team: Team; matches: MatchWithR
               "Goal difference": r.gd,
               Points: r.points,
             }}
-          />
+          /></SeasonStats>
         </section>
       ))}
+      {latest && <section className="panel">
+        <h2>{latest.status === "FT" ? "Last match" : "Live match"} · Starting XI</h2>
+        <Link href={"/matches/"+latest.id}>{latest.homeTeam.name} vs {latest.awayTeam.name} · <MatchDate date={latest.kickoffUtc} /> ↗</Link>
+        <TeamLineupColumn team={team} lineup={latest.lineups?.[latest.homeTeamId === id ? "home" : "away"]} />
+      </section>}
       {["Fixtures", "Recent results"].map((title, i) => {
         const list = matches
           .filter((m) => (i ? m.status === "FT" : m.status !== "FT"))

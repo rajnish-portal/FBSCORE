@@ -8,7 +8,7 @@ type Entry={competition:Competition;teams:Team[];standings:StandingRowWithTeam[]
 type Fixture={externalId:string;competitionSlug:string;homeSlug:string;awaySlug:string;home:string;away:string;homeLogo:string|null;awayLogo:string|null;kickoffUtc:string;status:MatchStatus;homeScore:number|null;awayScore:number|null;updatedAt:string};
 const entries=snapshot.entries as unknown as Entry[];
 const fixtures=fixtureSnapshot.matches as Fixture[];
-type SnapshotPlayer={key:string;competitionSlug:string;playerSlug:string;name:string;photo:string|null;teamSlug:string;teamName:string;teamLogo:string|null;goals:number|null;assists:number|null;appearances:number|null;minutes:number|null;updatedAt:string};
+type SnapshotPlayer={key:string;competitionSlug:string;playerSlug:string;name:string;teamSlug:string;teamName:string;teamLogo:string|null;goals:number|null;assists:number|null;appearances:number|null;minutes:number|null;updatedAt:string};
 const snapshotPlayers=playerSnapshot.players as SnapshotPlayer[];
 
 /** Supplement the live directory with the last verified provider standings. */
@@ -63,14 +63,15 @@ export function mergeMajorLeagues(data:Overview):Overview {
   const key=comp.id+"/"+p.teamSlug+"/"+p.name.toLowerCase();
   const existing=playerMap.get(key);
   if(existing){
-   if(existing.goals==null||existing.assists==null){
-    const merged={...existing,goals:existing.goals??p.goals,assists:existing.assists??p.assists};
+   const artworkId=p.playerSlug+"--"+p.teamSlug;
+   if(existing.artworkId!==artworkId||existing.goals==null||existing.assists==null){
+    const merged={...existing,artworkId,goals:existing.goals??p.goals,assists:existing.assists??p.assists};
     players[players.indexOf(existing)]=merged;playerMap.set(key,merged);
    }
    continue;
   }
   const team=resolveTeam(p.teamSlug,p.teamName,p.teamLogo);
-  const player={id:"snapshot-player-"+p.competitionSlug+"--"+p.playerSlug+"--"+p.teamSlug,name:p.name,photo:p.photo,team,competition:comp,season:comp.currentSeason,
+  const player={id:"snapshot-player-"+p.competitionSlug+"--"+p.playerSlug+"--"+p.teamSlug,name:p.name,artworkId:p.playerSlug+"--"+p.teamSlug,team,competition:comp,season:comp.currentSeason,
    goals:p.goals,assists:p.assists,appearances:p.appearances,minutes:p.minutes,nationality:null,position:null,yellow:null,red:null};
   players.push(player);playerMap.set(key,player);
  }

@@ -1,4 +1,4 @@
-import { Media } from "../home/Media";
+import { TeamBadge } from "../home/Media";
 import Link from "../ui/Link";
 import { PlayerStatWithTeam } from "@/lib/providers/types";
 
@@ -36,7 +36,7 @@ export function TopStatsTable({
               <td>{row.rank}</td>
               <td>
                 <Link href={"/teams/" + row.team.id}>
-                  <Media src={row.team.logoUrl} />
+                  <TeamBadge id={row.team.externalId} />
                   <span>
                     {row.playerName}
                     <small className="block text-muted">{row.team.name}</small>

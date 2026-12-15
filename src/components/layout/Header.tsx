@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Ellipsis,
-  Newspaper,
   ChevronRight,
   Bell,
   CalendarDays,
@@ -26,8 +25,8 @@ const competitionsLink = { href: "/leagues", label: "Competitions", Icon: Trophy
 const teamsLink = { href: "/teams", label: "Teams", Icon: Shield };
 const playersLink = { href: "/players", label: "Players", Icon: Shirt };
 const statistics = { href: "/statistics", label: "Statistics", Icon: ChartNoAxesColumnIncreasing };
-const rail = [home, matches, competitionsLink, { href: "/news", label: "News", Icon: Newspaper }];
-const more = [teamsLink, playersLink, statistics];
+const rail = [home, matches, competitionsLink, teamsLink];
+const more = [playersLink, statistics];
 
 interface MatchUpdate {
   id: string;
@@ -90,7 +89,7 @@ export function Header({ competitions, teams, players, updates, fixtures, unavai
       <aside className="app-rail">
         <Link href="/" className="app-logo" aria-label="FBScore home">
           <Image
-            src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/brand-icon.svg"}
+            src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/fbscore.svg"}
             width={40}
             height={40}
             alt=""
@@ -127,7 +126,7 @@ export function Header({ competitions, teams, players, updates, fixtures, unavai
       </aside>
       <header className="app-header">
         <Link href="/" className="brand">
-          <strong>FBScore</strong>
+          <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/fbscore.svg"} width={164} height={35} unoptimized alt="FBScore" />
           {current === "/" && <span>Every Match. Every Moment.</span>}
         </Link>
         <div className="app-actions">

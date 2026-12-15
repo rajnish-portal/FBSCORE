@@ -1,13 +1,5 @@
-import {LoadingState} from "@/components/ui/States";
-import { Suspense } from "react";
-import {connection} from "next/server";
-import {Explore} from "@/components/Explore";
-import {getOverview} from "@/lib/football";
-async function PageContent(){
-  await connection();
-  return <Explore kind="News" data={await getOverview()}/>;
-}
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <Suspense fallback={<LoadingState/>}><PageContent /></Suspense>;
+  redirect("/results");
 }

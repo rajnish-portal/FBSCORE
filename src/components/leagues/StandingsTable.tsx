@@ -1,5 +1,5 @@
 import Link from "@/components/ui/Link";
-import { Media } from "../home/Media";
+import { TeamBadge } from "../home/Media";
 import { None } from "../ui/Directory";
 import type { StandingRowWithTeam } from "@/lib/providers/types";
 
@@ -39,7 +39,7 @@ export function StandingsTable({ rows }: { rows: StandingRowWithTeam[] }) {
                     <td>{row.position}</td>
                     <td>
                       <Link href={"/teams/" + row.teamId}>
-                        <Media src={row.team.logoUrl} />
+                        <TeamBadge id={row.team.externalId} />
                         <span>{row.team.name}</span>
                       </Link>
                     </td>

@@ -1,92 +1,34 @@
-import { TeamLineup } from "@/lib/providers/types";
+import type { MatchWithRelations, Team, TeamLineup, LineupPlayer } from "@/lib/providers/types";
+import { PlayerAvatar } from "../home/Media";
 
-interface LineupViewProps {
-  homeTeamName: string;
-  awayTeamName: string;
-  homeLineup: TeamLineup;
-  awayLineup: TeamLineup;
+export function TeamLineupColumn({team, lineup}: {team: Team; lineup?: TeamLineup}) {
+  function roster(players: LineupPlayer[]) {
+    return <ul>{players.map((p,i) => (
+      <li key={i} className="flex items-center gap-3 py-1.5 text-sm">
+        <span className="w-6 text-center tabular-nums">{p.number ?? "–"}</span>
+        <PlayerAvatar size={36} id={p.slug ? p.slug+"--"+team.externalId : ""} />
+        <span className="min-w-0 flex-1 wrap-anywhere">{p.name || "Name unavailable"}{p.captain && " (C)"}</span>
+        <small>{p.position}</small>
+      </li>
+    ))}</ul>;
+  }
+  const count = lineup?.startingXi.length ?? 0;
+  return <section className="panel min-w-0">
+    <h3>{team.name} {lineup?.formation}</h3>
+    <p className="caption">{count
+      ? `Starting XI · ${count}/11 · ${lineup?.confirmed ? "Confirmed" : "Unconfirmed"}`
+      : "Starting XI unavailable for this match."}</p>
+    {lineup && roster(lineup.startingXi)}
+    {!!lineup?.substitutes.length && <details>
+      <summary className="cursor-pointer py-2">Substitutes ({lineup.substitutes.length})</summary>
+      {roster(lineup.substitutes)}
+    </details>}
+  </section>;
 }
 
-function TeamLineupColumn({
-  teamName,
-  lineup,
-}: {
-  teamName: string;
-  lineup: TeamLineup;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4 sm:p-5">
-      <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
-        <h3 className="text-sm font-semibold text-foreground">{teamName}</h3>
-        <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-xs text-muted">
-          {lineup.formation}
-        </span>
-      </div>
-
-      <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted">
-        Starting XI
-      </p>
-      <ul className="space-y-1.5">
-        {lineup.startingXi.map((player) => (
-          <li
-            key={`${player.number}-${player.name}`}
-            className="flex items-center justify-between rounded-md px-2 py-1 text-xs hover:bg-background/50"
-          >
-            <span className="flex items-center gap-2.5">
-              <span className="w-6 font-mono text-muted tabular-nums">
-                {player.number}
-              </span>
-              <span className="font-medium text-foreground">{player.name}</span>
-            </span>
-            <span className="font-mono text-[11px] text-muted">
-              {player.position}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {lineup.substitutes.length > 0 && (
-        <>
-          <p className="mb-2 mt-5 text-[11px] font-medium uppercase tracking-wider text-muted">
-            Substitutes
-          </p>
-          <ul className="space-y-1">
-            {lineup.substitutes.map((player) => (
-              <li
-                key={`${player.number}-${player.name}`}
-                className="flex items-center justify-between rounded-md px-2 py-1 text-xs text-muted"
-              >
-                <span className="flex items-center gap-2.5">
-                  <span className="w-6 font-mono tabular-nums">
-                    {player.number}
-                  </span>
-                  <span>{player.name}</span>
-                </span>
-                <span className="font-mono text-[11px]">
-                  {player.position}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
-  );
-}
-
-export function LineupView({
-  homeTeamName,
-  awayTeamName,
-  homeLineup,
-  awayLineup,
-}: LineupViewProps) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-semibold text-foreground">Lineups</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        <TeamLineupColumn teamName={homeTeamName} lineup={homeLineup} />
-        <TeamLineupColumn teamName={awayTeamName} lineup={awayLineup} />
-      </div>
-    </section>
-  );
+export function LineupView({match}: {match: MatchWithRelations}) {
+  return <div className="grid gap-4 md:grid-cols-2">
+    <TeamLineupColumn team={match.homeTeam} lineup={match.lineups?.home} />
+    <TeamLineupColumn team={match.awayTeam} lineup={match.lineups?.away} />
+  </div>;
 }

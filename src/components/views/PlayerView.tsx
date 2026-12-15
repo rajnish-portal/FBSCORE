@@ -1,24 +1,26 @@
+import { SeasonStats } from "../SeasonStats";
 import Link from "../ui/Link";
 import { Banner, Metrics } from "../ui/Directory";
-import { Media } from "../home/Media";
+import { Media, TeamBadge, PlayerAvatar } from "../home/Media";
 import type { Player } from "@/lib/publicFootball";
 
 export function PlayerView({ p }: { p: Player }) {
   return (
     <article className="directory">
       <Banner title={p.name} subtitle={[p.position, p.nationality, p.team.name].filter(Boolean).join(" · ")}>
-        <Media src={p.photo} type="player" />
+        <PlayerAvatar id={p.artworkId} />
       </Banner>
+      <small className="avatar-note">Illustrative avatar · FBScore Studio</small>
       <div className="entity-grid">
         <Link href={"/teams/" + p.team.id} className="entity">
-          <Media src={p.team.logoUrl} />
+          <TeamBadge id={p.team.externalId} />
           <div>
-            <small>Team</small>
+            <small>Current team</small>
             <strong>{p.team.name} ↗</strong>
           </div>
         </Link>
         <Link href={"/leagues/" + p.competition.id} className="entity">
-          <Media src={p.competition.logoUrl} />
+          <Media id={p.competition.externalId} />
           <div>
             <small>Competition</small>
             <strong>{p.competition.name} ↗</strong>
@@ -26,8 +28,8 @@ export function PlayerView({ p }: { p: Player }) {
         </Link>
       </div>
       <section className="panel">
-        <h2>Season statistics · {p.season}</h2>
-        <Metrics
+        <h2>Season statistics</h2>
+        <SeasonStats league={p.competition.externalId} player={p.name}><small>{p.season}</small><Metrics
           values={{
             Goals: p.goals,
             Assists: p.assists,
@@ -36,7 +38,7 @@ export function PlayerView({ p }: { p: Player }) {
             "Yellow cards": p.yellow,
             "Red cards": p.red,
           }}
-        />
+        /></SeasonStats>
       </section>
     </article>
   );

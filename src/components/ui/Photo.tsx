@@ -1,10 +1,14 @@
 "use client";
+import Image from "next/image";
 import {useState} from "react";
-import {Shield} from "lucide-react";
+import {Trophy} from "lucide-react";
+import approved from "@/data/approved-competition-art.json";
 
-export function Photo({src,alt="",size=32}:{src:string|null;alt?:string;size?:number}) {
- const [failed,setFailed]=useState<string|null>(null);
- if(!src?.startsWith("https://")||failed===src)return <Shield size={size} aria-hidden className="shrink-0 text-muted"/>;
- // eslint-disable-next-line @next/next/no-img-element
- return <img src={src} alt={alt} width={size} height={size} loading="lazy" onError={()=>setFailed(src)} style={{width:size,height:size,objectFit:"contain",flexShrink:0}}/>;
+const ids = new Set<string>(approved);
+export function Photo({id,size=24}:{id:string;size?:number}) {
+  const [failed,setFailed]=useState<string|null>(null);
+  if (!ids.has(id) || !/^[a-z0-9_-]+$/i.test(id) || failed===id)
+    return <Trophy size={size} aria-hidden className="shrink-0 text-amber-300"/>;
+  return <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH??"")+"/assets/competitions/"+id+".svg"}
+    alt="" width={size} height={size} unoptimized onError={()=>setFailed(id)} />;
 }

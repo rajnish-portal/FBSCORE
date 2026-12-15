@@ -7,7 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "pages:build": "node scripts/build-pages.mjs"
+    "pages:build": "node scripts/build-pages.mjs",
+    "licenses": "node scripts/licenses.mjs",
+    "avatars": "node scripts/generate-player-avatars.mjs",
+    "prepages:build": "npm run licenses && npm run artwork",
+    "prebuild": "npm run licenses && npm run artwork",
+    "predev": "npm run licenses && npm run artwork",
+    "badges": "node scripts/generate-team-badges.mjs",
+    "artwork": "npm run avatars && npm run badges"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

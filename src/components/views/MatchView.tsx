@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "../ui/Link";
 import { Pills } from "../ui/Directory";
-import { MatchDate, Media } from "../home/Media";
+import { MatchDate, TeamBadge } from "../home/Media";
 import { ScoreCard } from "../home/ScoreStrip";
 import { EventTimeline } from "../matches/EventTimeline";
 import { LineupView } from "../matches/LineupView";
@@ -71,16 +71,7 @@ export function MatchView({
         awayTeamName={m.awayTeam.name}
       />,
     );
-  if (m.lineups)
-    panels.set(
-      "Lineups",
-      <LineupView
-        homeTeamName={m.homeTeam.name}
-        awayTeamName={m.awayTeam.name}
-        homeLineup={m.lineups.home}
-        awayLineup={m.lineups.away}
-      />,
-    );
+  panels.set("Lineups", <LineupView match={m} />);
   if (prior.length)
     panels.set(
       "Head to head",
@@ -102,7 +93,7 @@ export function MatchView({
         </h1>
         <div className="focus-score">
           <Link className="focus-club" href={"/teams/" + m.homeTeamId}>
-            <Media src={m.homeTeam.logoUrl} />
+            <TeamBadge id={m.homeTeam.externalId} side="home" />
             <span>{m.homeTeam.name}</span>
           </Link>
           <div className="focus-numbers">
@@ -121,7 +112,7 @@ export function MatchView({
             </span>
           </div>
           <Link className="focus-club" href={"/teams/" + m.awayTeamId}>
-            <Media src={m.awayTeam.logoUrl} />
+            <TeamBadge id={m.awayTeam.externalId} side="away" />
             <span>{m.awayTeam.name}</span>
           </Link>
         </div>

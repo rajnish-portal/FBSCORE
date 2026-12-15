@@ -5,12 +5,12 @@ import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Trophy } from "lucide-react";
 import type { MatchWithRelations, Team } from "@/lib/providers/types";
-import { MatchDate, Media } from "./Media";
+import { MatchDate, TeamBadge } from "./Media";
 
-function Club({ team }: { team: Team }) {
+function Club({ team, side }: { team: Team; side: "home" | "away" }) {
   return (
     <Link className="focus-club" href={`/teams/${team.id}`}>
-      <Media src={team.logoUrl} />
+      <TeamBadge id={team.externalId} side={side} />
       <span>{team.name}</span>
     </Link>
   );
@@ -47,7 +47,7 @@ function MatchFocus({ matches }: { matches: MatchWithRelations[] }) {
         )}
       </div>
       <div className="focus-score" aria-live="polite" aria-atomic="true">
-        <Club team={match.homeTeam} />
+        <Club team={match.homeTeam} side="home" />
         <Link href={`/matches/${match.id}`} className="focus-numbers">
           <strong>
             {scheduled ? <MatchDate date={match.kickoffUtc} format="time" />
@@ -58,7 +58,7 @@ function MatchFocus({ matches }: { matches: MatchWithRelations[] }) {
               : <>{match.status === "FT" && "FT · "}<MatchDate date={match.kickoffUtc} /></>}
           </span>
         </Link>
-        <Club team={match.awayTeam} />
+        <Club team={match.awayTeam} side="away" />
       </div>
       {stats.length > 0 && (
         <dl className="focus-stats">
@@ -104,7 +104,7 @@ export function HeroSection({ matches, liveCount, today }: {
   return (
     <div className={`dashboard-lead${matches.length ? "" : " single"}`}>
       <section className="dashboard-hero">
-        <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/football.webp"} alt="" unoptimized fill fetchPriority="high" loading="eager" />
+        <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/footballer.png"} alt="" unoptimized fill fetchPriority="high" loading="eager" />
         <div className="hero-intro">
           <p><CalendarDays size={16} aria-hidden /><MatchDate date={today} format="full" /></p>
           <h1>Your Matchday<br />Starts Here.</h1>

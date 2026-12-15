@@ -13,6 +13,7 @@ import { TopStatsTable } from "./TopStatsTable";
 import { ScoreCard } from "../home/ScoreStrip";
 import { MatchDate, Media } from "../home/Media";
 import { Banner, Metrics, None, Pills } from "../ui/Directory";
+import { SeasonStats } from "../SeasonStats";
 import Link from "../ui/Link";
 
 interface Props {
@@ -40,7 +41,7 @@ export function LeagueDetailClient({
     .sort((a, b) => Date.parse(b.kickoffUtc) - Date.parse(a.kickoffUtc));
   const panels = new Map<string, React.ReactNode>();
   if (capabilities.standings && standings.length)
-    panels.set("Standings", <StandingsTable rows={standings} />);
+    panels.set("Standings", <SeasonStats league={c.externalId}><StandingsTable rows={standings} /></SeasonStats>);
   for (const [label, list] of [
     ["Fixtures", fixtures],
     ["Results", results],
@@ -91,7 +92,7 @@ export function LeagueDetailClient({
         ← All competitions
       </Link>
       <Banner title={c.name} subtitle={[c.country, "Season " + c.currentSeason].filter(Boolean).join(" · ")}>
-        <Media src={c.logoUrl} />
+        <Media id={c.externalId} />
       </Banner>
       {c.description && <p>{c.description}</p>}
       {panels.size ? (

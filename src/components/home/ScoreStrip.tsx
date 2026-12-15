@@ -4,14 +4,14 @@ import Link from "@/components/ui/Link";
 import { useRef } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Radio } from "lucide-react";
 import type { MatchWithRelations } from "@/lib/providers/types";
-import { MatchDate, Media } from "./Media";
+import { MatchDate, Media, TeamBadge } from "./Media";
 
 export function ScoreCard({ match, detailed = false }: { match: MatchWithRelations; detailed?: boolean }) {
   const pending = !["FT", "HT", "LIVE"].includes(match.status);
   return (
     <Link href={`/matches/${match.id}`} className="score-card">
       <div className="score-meta">
-        {detailed && <Media src={match.competition.logoUrl} />}
+        {detailed && <Media id={match.competition.externalId} />}
         <span className="truncate grow">{match.competition.name}</span>
         {pending ? (
           <span>
@@ -35,7 +35,7 @@ export function ScoreCard({ match, detailed = false }: { match: MatchWithRelatio
       </div>
       {[match.homeTeam, match.awayTeam].map((team, i) => (
         <div key={team.id} className="score-team">
-          <Media src={team.logoUrl} />
+          <TeamBadge id={team.externalId} side={i === 0 ? "home" : "away"} />
           <span className="truncate">{team.name}</span>
           {!pending && <strong>{(i === 0 ? match.homeScore : match.awayScore) ?? "–"}</strong>}
         </div>

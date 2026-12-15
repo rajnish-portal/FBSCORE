@@ -10,7 +10,7 @@ I built FBScore as a personal learning and portfolio project to explore how a fo
 
 - Follow live matches, upcoming fixtures and results. Filter by date, competition or team.
 - Open a match to compare statistics and browse events and lineups where available.
-- Explore standings, team pages, player rankings and football news.
+- Explore standings, team pages, player rankings and match results.
 - Customise dashboard widgets. Preferences stay in the browser.
 
 ## What I practised
@@ -36,9 +36,13 @@ Scheduled functions collect data centrally. The public dashboard reads Supabase 
 
 ## Data and limitations
 
-Powered by [SportScore](https://sportscore.com/). See the [API terms](https://sportscore.com/developers/terms/). News links and thumbnails come from ESPN. Some team and player images are hosted by TheSports. Third-party rights remain with their respective owners. Verify permissions before reuse or commercial deployment.
+Powered by [SportScore](https://sportscore.com/). See the [API terms](https://sportscore.com/developers/terms/). The UI uses local artwork and neutral competition icons. The team badges and fictional player avatars are original, unofficial illustrations. Third-party rights remain with their respective owners. Verify permissions before reuse or commercial deployment.
 
 Scores can lag. Saved snapshots reflect their collection date. Player rankings are partial and do not represent full squads. Coverage varies across competitions. Check official sources for important decisions.
+
+## FBScore Studio artwork
+
+Uploaded SVGs and mappings in `public/assets` take priority. Player files use player and team IDs. Team files include compact symbols and full unofficial crests. The build runs `npm run artwork` to supplement missing snapshot IDs. Live records outside the indexes use the supplied fallback artwork.
 
 ## Getting Started
 
@@ -90,6 +94,14 @@ The site is served at `https://rajnish-portal.github.io/FBSCORE/`. Public footba
 
 To test the export, run `npm run pages:build`. The generated site is in `out/`. The default base path is `/FBSCORE`; set `NEXT_PUBLIC_PAGES_PATH` for a different repository name.
 
+## Contact, rights and licences
+
+The footer links to About, Contact, Privacy, Terms, Copyright removal and Licences. Public GitHub issue drafts are for non-sensitive reports only. There is currently no private project inbox. The [blank request template](public/removal-request.txt) is for offline use. See [GitHub’s formal copyright process](https://docs.github.com/en/site-policy/content-removal-policies/guide-to-submitting-a-dmca-takedown-notice) for GitHub-hosted content.
+
+Maintainers should acknowledge reports, review the source and permissions, restrict disputed content if appropriate and document the outcome without disclosing personal details. Check scheduled feeds to prevent removed items from returning.
+
+Run `npm run licenses` after dependency updates. Development and production builds also generate [third-party notices](THIRD_PARTY_NOTICES.md), the public download and the expandable package list. Review any new dependencies, exceptions and third-party media separately.
+
 ## Reporting issues
 
 [Report a display bug or incorrect result](https://github.com/rajnish-portal/FBSCORE/issues) with the page, device and steps to reproduce. Never include secrets or personal details in a public issue.
@@ -97,5 +109,14 @@ To test the export, run `npm run pages:build`. The generated site is in `out/`. 
 ## Next learning goals
 
 - Improve automated tests for navigation, refreshes and empty states.
-- Explore original team badges and illustrated player avatars.
 - Measure accessibility and performance on real devices.
+
+## Artwork and publication review
+
+Run `node scripts/competition-list.mjs` to refresh `competitions.csv` from the featured snapshot and active public competition directory. The export lists stable filenames, not permissions to copy marks.
+
+Design independent symbols with a transparent square viewBox. Avoid traced badges, official trophy outlines, wordmarks and confusingly similar designs. Record the designer, source, date and commercial-use permission for each file. Review SVGs for scripts, embedded images and external references. Only put cleared files in `public/assets/competitions/` and add their IDs without extensions to `src/data/approved-competition-art.json`. Everything in public is downloadable even if omitted from the list.
+
+Before publishing, review all supplied graphics including the brand, footballer, teams and avatars. Keep the FootyStats preview local. The local sync-feed code retires the ESPN import. An older deployed worker and existing public football_news records require separate review. Disable legacy scheduled imports and restrict public access to legacy publisher material before commercial release. Do not delete archived records as part of a frontend change.
+
+Before enabling advertising, review hosting and data terms, establish a private contact channel, update disclosures for the actual advertising partner and implement applicable consent controls.

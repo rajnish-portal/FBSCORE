@@ -18,7 +18,7 @@ import { getOverview } from "@/lib/football";
 export const metadata: Metadata = {
   title: "FBScore · Live football scores and fixtures",
   description:
-    "Follow football scores, fixtures, results, league tables, player statistics and news on FBScore.",
+    "Follow football scores, fixtures, results, league tables and player statistics on FBScore.",
 };
 
 async function Navigation() {

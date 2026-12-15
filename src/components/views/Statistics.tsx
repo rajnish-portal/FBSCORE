@@ -5,7 +5,7 @@ import type { StandingRowWithTeam } from "@/lib/providers/types";
 import Link from "../ui/Link";
 import { Banner, includes, None, Picker, Pills, SearchField } from "../ui/Directory";
 import { StandingsTable } from "../leagues/StandingsTable";
-import { Media } from "../home/Media";
+import { PlayerAvatar } from "../home/Media";
 
 const metrics = {
   goals: "Goals",
@@ -173,7 +173,7 @@ export function Statistics({ data: d }: { data: Overview }) {
               {filtered.slice(0, limit).map(({ p, i }) => (
                 <Link className="leader-row" href={"/players/" + p.id} key={p.id}>
                   <small>{i + 1}</small>
-                  <Media src={p.photo} type="player" />
+                  <PlayerAvatar id={p.artworkId} />
                   <div className="min-w-0 grow">
                     <h3>{p.name}</h3>
                     <p>

@@ -1,22 +1,22 @@
 "use client";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "@/components/ui/Link";
-import type { Article, Overview, Player } from "@/lib/publicFootball";
+import type { Overview, Player } from "@/lib/publicFootball";
 import { playerSnapshotDate } from "@/lib/majorLeagues";
 import { Banner, includes, None, options, Picker, Pills, SearchField, Spotlight } from "./ui/Directory";
-import { MatchDate, Media } from "./home/Media";
+import { MatchDate, TeamBadge, PlayerAvatar } from "./home/Media";
 import { MatchBrowser } from "./matches/MatchBrowser";
 import { Statistics } from "./views/Statistics";
 
 export function Person({ p, metric = "goals" }: { p: Player; metric?: "goals" | "assists" }) {
   return (
     <Link className="entity person" href={"/players/" + p.id} prefetch={false}>
-      <Media type="player" src={p.photo} />
+      <PlayerAvatar id={p.artworkId} />
       <div>
         <strong>{p.name}</strong>
         <small>
-          <Media src={p.team.logoUrl} />
+          <TeamBadge id={p.team.externalId} />
           {p.team.name}
         </small>
         <small>{[p.position, p.nationality, p.competition.name].filter(Boolean).join(" · ")}</small>
@@ -98,21 +98,21 @@ function People({ data: d, teams }: { data: Overview; teams: boolean }) {
           ? featured && (
               <Spotlight
                 name={featured.name}
-                src={featured.logoUrl}
+                teamId={featured.externalId}
                 href={"/teams/" + featured.id}
                 caption="Featured team"
               />
             )
           : top && (
               <Spotlight
-                player
                 name={top.name}
-                src={top.photo}
+                artworkId={top.artworkId}
                 href={"/players/" + top.id}
                 caption={top[field] != null ? top[field] + " " + field : top.team.name}
               />
             )}
       </Banner>
+      <small className="avatar-note">{teams ? "Original FBScore badges · Unofficial" : "Illustrative avatars · FBScore Studio"}</small>
       <div className="tools">
         <div className="filters">
           <SearchField
@@ -163,7 +163,7 @@ function People({ data: d, teams }: { data: Overview; teams: boolean }) {
           {teams
             ? teamRows.slice(0, limit).map(({ t, c, country }) => (
                 <Link prefetch={false} key={t.id} href={"/teams/" + t.id} className="entity">
-                  <Media src={t.logoUrl} />
+                  <TeamBadge id={t.externalId} />
                   <div>
                     <strong>{t.name}</strong>
                     {country && <small>{country}</small>}
@@ -180,70 +180,6 @@ function People({ data: d, teams }: { data: Overview; teams: boolean }) {
   );
 }
 
-function Story({ article: a, featured = false }: { article: Article; featured?: boolean }) {
-  return (
-    <a
-      className={featured ? "story feature-story" : "story"}
-      href={a.url}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Media type="article" src={a.image} />
-      <div>
-        <small>
-          {a.source} · {a.category} · <MatchDate date={a.published} /> ·{" "}
-          <MatchDate date={a.published} format="time" />
-        </small>
-        <h2>
-          {a.headline} <ArrowUpRight size={17} />
-        </h2>
-        {a.summary && <p>{a.summary}</p>}
-      </div>
-    </a>
-  );
-}
-function News({ news }: { news: Article[] }) {
-  const [query, search] = useState(""),
-    [tab, setTab] = useState("All");
-  const rows = new Map(
-    news
-      .filter(
-        (a) =>
-          a.url.startsWith("https://") &&
-          (tab === "All" || tab === a.category) &&
-          includes(a.headline + " " + a.source, query),
-      )
-      .map((a) => [a.url, a]),
-  );
-  const [featured, ...rest] = rows.values();
-  return (
-    <section className="directory">
-      <h1 className="section-title">News</h1>
-      {featured && <Story featured article={featured} />}
-      <div className="tools">
-        <div className="filters">
-          <SearchField name="News" value={query} onChange={search} />
-          <Pills
-            label="News categories"
-            items={[...new Set(["All", "Football", "Transfers", ...news.map((n) => n.category)])]}
-            value={tab}
-            onChange={setTab}
-          />
-        </div>
-      </div>
-      {!featured ? (
-        <None name="articles" />
-      ) : (
-        <div className="entity-grid news-grid">
-          {rest.map((a) => (
-            <Story key={a.url} article={a} />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
 export function Explore({
   kind,
   data,
@@ -256,8 +192,6 @@ export function Explore({
   refresh?: () => Promise<void>;
 }) {
   switch (kind) {
-    case "News":
-      return <News news={data.news} />;
     case "Statistics":
       return <Statistics data={data} />;
     case "Players":

@@ -9,10 +9,11 @@ const kinds:Record<string,MatchEvent["type"]> = {
 function lineup(v:Row,side:string): TeamLineup {
   const positions={G:"GK",D:"DEF",M:"MID",F:"FWD"} as const;
   const players=(key:string)=>records(v[side+key]).map(p=>({
+    slug:String(p.slug??""), captain:p.captain===true || p.captain===1,
     name:String(p.name??""), number:p.number==null?null:Number(p.number),
     position:positions[p.position as keyof typeof positions]??""
   }));
-  return {formation:String(v[side+"_formation"]??""),startingXi:players("_xi"),substitutes:players("_subs")};
+  return {confirmed:v.confirmed===true || v.confirmed===1, formation:String(v[side+"_formation"]??""),startingXi:players("_xi"),substitutes:players("_subs")};
 }
 export function matchDetails(row:Row){
   const detail=(row.detail??{}) as Row;
@@ -23,7 +24,7 @@ export function matchDetails(row:Row){
       type,minute:Number(i.time),playerName:String(i.is_sub?[i.player_in,i.player_out].filter(Boolean).join(" for ")||i.type:i.player||i.type)}];
   });
   const raw=detail.lineups as Row|undefined;
-  const lineups:Match["lineups"]=raw && records(raw.home_xi).length && records(raw.away_xi).length
+  const lineups:Match["lineups"]=raw && (records(raw.home_xi).length || records(raw.away_xi).length)
     ? {home:lineup(raw,"home"),away:lineup(raw,"away")} : (row.lineups_json as Match["lineups"])??null;
   const statistics=records(detail.stats).flatMap(s=>s.label && s.home!=null && s.away!=null &&
     Number.isFinite(Number(s.home)) && Number.isFinite(Number(s.away))

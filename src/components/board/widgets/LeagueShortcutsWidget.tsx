@@ -1,5 +1,5 @@
 import Link from "@/components/ui/Link";
-import { Trophy } from "lucide-react";
+import { Photo } from "../../ui/Photo";
 import { Competition } from "@/lib/providers/types";
 import { EmptyState } from "@/components/ui/States";
 
@@ -26,22 +26,7 @@ export function LeagueShortcutsWidget({
           className="flex min-h-[52px] items-center justify-between gap-2.5 rounded-xl border border-border bg-background/60 px-3 py-2.5 transition-colors duration-150 hover:border-accent/60"
         >
           <span className="flex min-w-0 items-center gap-2.5">
-            {comp.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={comp.logoUrl}
-                alt=""
-                width={20}
-                height={20}
-                loading="lazy"
-                className="h-5 w-5 shrink-0 object-contain"
-              />
-            ) : (
-              <Trophy
-                className="h-4 w-4 shrink-0 text-accent"
-                aria-hidden="true"
-              />
-            )}
+            <Photo id={comp.externalId} size={20} />
             <span className="truncate text-xs font-medium text-foreground">
               {comp.name}
             </span>

@@ -3,11 +3,11 @@
 import {snapshotUpdated} from "@/lib/majorLeagues";
 import Link from "@/components/ui/Link";
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown, Newspaper, Shirt, Trophy } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Shirt, Trophy } from "lucide-react";
 import type { Overview, Player } from "@/lib/football";
-import { MatchDate, Media } from "./Media";
+import { MatchDate, Media, TeamBadge, PlayerAvatar } from "./Media";
 
-type HighlightsProps = Pick<Overview, "competitions" | "standings" | "players" | "news">;
+type HighlightsProps = Pick<Overview, "competitions" | "standings" | "players">;
 
 function CardHeading({ title, href, icon: Icon }: { title: string; href: string; icon: typeof Shirt }) {
   return (
@@ -32,7 +32,7 @@ function Leaders({ players }: { players: Player[] }) {
       {!rows.length && <p className="highlight-empty">Player statistics unavailable.</p>}
       {rows.map((player) => (
         <Link key={player.id} className="leader-row" href={`/players/${player.id}`}>
-          <Media type="player" src={player.photo} />
+          <PlayerAvatar id={player.artworkId} />
           <div className="min-w-0 grow">
             <h3 className="truncate">{player.name}</h3>
             <p className="truncate">{player.team.name} · {player.competition.name}</p>
@@ -57,7 +57,7 @@ function TablePreview({ competitions, standings }: Pick<Overview, "competitions"
       {!current ? <p className="highlight-empty">No standings available.</p> : (
         <>
           <label className="league-picker">
-            <Media src={current.logoUrl} />
+            <Media id={current.externalId} />
             <select aria-label="Select league" value={current.id} onChange={(e) => setSelected(e.target.value)}>
               {available.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
@@ -72,7 +72,7 @@ function TablePreview({ competitions, standings }: Pick<Overview, "competitions"
                   <td>{row.position}</td>
                   <td>
                     <Link href={`/teams/${row.teamId}`}>
-                      <Media src={row.team.logoUrl} /><span className="truncate">{row.team.name}</span>
+                      <TeamBadge id={row.team.externalId} /><span className="truncate">{row.team.name}</span>
                     </Link>
                   </td>
                   <td>{row.played}</td><td>{row.gd > 0 ? "+" : ""}{row.gd}</td><td>{row.points}</td>
@@ -86,24 +86,11 @@ function TablePreview({ competitions, standings }: Pick<Overview, "competitions"
   );
 }
 
-export function Highlights({ competitions, standings, players, news }: HighlightsProps) {
+export function Highlights({ competitions, standings, players }: HighlightsProps) {
   return (
     <div className="highlights">
       <Leaders players={players} />
       <TablePreview competitions={competitions} standings={standings} />
-      <section className="highlight">
-        <CardHeading title="Latest news" href="/news" icon={Newspaper} />
-        {!news.length && <p className="highlight-empty">No news available.</p>}
-        {news.filter((a) => a.url.startsWith("https://")).map((article) => (
-          <a key={article.url} className="news-row" href={article.url} target="_blank" rel="noopener noreferrer">
-            <Media type="article" src={article.image} />
-            <div className="min-w-0">
-              <h3 className="line-clamp-2">{article.headline}</h3>
-              <p className="truncate">{article.source} · <MatchDate date={article.published} /></p>
-            </div>
-          </a>
-        ))}
-      </section>
     </div>
   );
 }

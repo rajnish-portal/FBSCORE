@@ -7,7 +7,7 @@ for(const name of ["src","public","package.json","tsconfig.json","next.config.ts
 cpSync(resolve(work,"src/app"),resolve(work,"src/original-app"),{recursive:true});
 rmSync(resolve(work,"src/app"),{recursive:true});
 cpSync(resolve(root,"github/pages-app"),resolve(work,"src/app"),{recursive:true});
-for (const policy of ["terms", "privacy-policy"]) {
+for (const policy of ["terms", "data-sources", "advertising", "cookies", "privacy-policy", "about", "contact", "copyright-removal", "licenses"]) {
   const route = resolve(work, "src/app", policy);
   cpSync(resolve(root, "src/app", policy), route, { recursive: true });
   cpSync(resolve(root, "github/PolicyLayout.tsx"), resolve(route, "layout.tsx"));

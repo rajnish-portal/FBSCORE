@@ -1,28 +1,10 @@
+import { TeamBadge } from "../home/Media";
 import Link from "@/components/ui/Link";
 import { MatchWithRelations, Team } from "@/lib/providers/types";
 import { LocalTime } from "@/components/ui/LocalTime";
 
-function TeamCrest({ team }: { team: Team }) {
-  if (team.logoUrl) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={team.logoUrl}
-        alt=""
-        width={18}
-        height={18}
-        loading="lazy"
-        className="h-[18px] w-[18px] shrink-0 rounded-full object-contain"
-      />
-    );
-  }
-  return (
-    <span
-      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-white/15"
-      style={{ backgroundColor: team.badgeColor }}
-      aria-hidden="true"
-    />
-  );
+function TeamCrest({ team, side }: { team: Team; side: "home" | "away" }) {
+  return <TeamBadge id={team.externalId} size={18} side={side} />;
 }
 
 export function MatchRow({
@@ -71,7 +53,7 @@ export function MatchRow({
             </span>
           )}
           {isHt && (
-            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800">
+            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-gold">
               HT
             </span>
           )}
@@ -79,7 +61,7 @@ export function MatchRow({
             <span className="font-mono text-xs text-muted">FT</span>
           )}
           {isPostponed && (
-            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-amber-800">
+            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-gold">
               PST
             </span>
           )}
@@ -98,7 +80,7 @@ export function MatchRow({
           <span className="break-words text-xs font-medium text-foreground sm:text-sm">
             {match.homeTeam.name}
           </span>
-          <TeamCrest team={match.homeTeam} />
+          <TeamCrest team={match.homeTeam} side="home" />
         </div>
 
         {/* Column 3: Score */}
@@ -114,7 +96,7 @@ export function MatchRow({
 
         {/* Column 4: Away team */}
         <div className="flex min-w-0 items-center gap-2 text-left">
-          <TeamCrest team={match.awayTeam} />
+          <TeamCrest team={match.awayTeam} side="away" />
           <span className="break-words text-xs font-medium text-foreground sm:text-sm">
             {match.awayTeam.name}
           </span>
