@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { MatchStatus, MatchWithRelations } from "@/lib/providers/types";
 import { groupMatchesByCompetition } from "@/lib/utils/format";

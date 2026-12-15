@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  devIndicators: false,
+  /* PAGES_OPTIONS */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -13,6 +12,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  ...(process.env.PAGES_BUILD ? {
+    output: "export" as const,
+    basePath: process.env.NEXT_PUBLIC_PAGES_PATH || "/FBSCORE",
+    trailingSlash: true,
+    images: {unoptimized: true},
+    cacheComponents: false,
+    partialPrefetching: false,
+  } : {}),
+  devIndicators: false,
 };
 
 export default nextConfig;

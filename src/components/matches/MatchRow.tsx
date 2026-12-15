@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { MatchWithRelations, Team } from "@/lib/providers/types";
 import { LocalTime } from "@/components/ui/LocalTime";
 

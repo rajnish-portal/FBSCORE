@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Trophy } from "lucide-react";
 import type { MatchWithRelations, Team } from "@/lib/providers/types";
@@ -104,7 +104,7 @@ export function HeroSection({ matches, liveCount, today }: {
   return (
     <div className={`dashboard-lead${matches.length ? "" : " single"}`}>
       <section className="dashboard-hero">
-        <Image src="/football.webp" alt="" unoptimized fill fetchPriority="high" loading="eager" />
+        <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/football.webp"} alt="" unoptimized fill fetchPriority="high" loading="eager" />
         <div className="hero-intro">
           <p><CalendarDays size={16} aria-hidden /><MatchDate date={today} format="full" /></p>
           <h1>Your Matchday<br />Starts Here.</h1>

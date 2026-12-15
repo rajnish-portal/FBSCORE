@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect, useRef, useState } from "react";
 import { Search, Shield, Shirt, Trophy, X } from "lucide-react";
 import type { Competition, Team } from "@/lib/providers/types";
@@ -58,6 +58,7 @@ export function SearchModal({
 
   return (
     <dialog ref={dialog} className="app-dialog" aria-label={title} onCancel={onClose}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}
       onClick={(e) => { if (e.target === dialog.current) onClose(); }}>
       <div className="relative p-5">
         <button type="button" onClick={onClose} aria-label="Close"

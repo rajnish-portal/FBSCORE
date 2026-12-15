@@ -69,6 +69,12 @@ Open [http://localhost:3000](http://localhost:3000).
 - `npx tsc --noEmit` — Run TypeScript typecheck
 - `npm run build` — Create production build
 
-## Deployment
+## GitHub Pages
 
-Deploy to **Vercel** and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `FOOTBALL_PROVIDER=sportscore` in your Vercel project environment variables.
+The GitHub Actions workflow builds a static export and publishes it to GitHub Pages on every push to `main`. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** if it is not already enabled.
+
+The site is served at `https://rajnish-portal.github.io/FBSCORE/`. Public football data is read from the existing Supabase project and refreshed every 60 seconds while the tab is visible. Scheduled ingestion remains in Supabase. GitHub Pages does not run a Next.js server.
+
+`github/public-config.json` contains the public Supabase URL and publishable client key used by the static build. These values are visible to visitors. Never put a service-role key, Vault secret or other private credential there.
+
+To test the export, run `npm run pages:build`. The generated site is in `out/`. The default base path is `/FBSCORE`; set `NEXT_PUBLIC_PAGES_PATH` for a different repository name.

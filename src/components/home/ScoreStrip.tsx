@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useRef } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Radio } from "lucide-react";
 import type { MatchWithRelations } from "@/lib/providers/types";

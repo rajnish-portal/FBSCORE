@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -60,6 +60,7 @@ export function Header({ competitions, teams, players, updates, unavailable }: H
   }, []);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_PAGES_PATH) return;
     let lastRefresh = Date.now();
     function checkForUpdates() {
       if (document.visibilityState === "visible" && Date.now() - lastRefresh >= 60_000) {
@@ -79,7 +80,7 @@ export function Header({ competitions, teams, players, updates, unavailable }: H
     <>
       <aside className="app-rail">
         <Link href="/" className="app-logo" aria-label="FBScore home">
-          <Image src="/icon.svg" width={40} height={40} alt="" unoptimized />
+          <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/brand-icon.svg"} width={40} height={40} alt="" unoptimized />
         </Link>
         <nav aria-label="Dashboard shortcuts">
           {rail.map(({ href, label, Icon }) => (

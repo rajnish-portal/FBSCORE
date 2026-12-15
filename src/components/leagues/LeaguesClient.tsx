@@ -2,7 +2,7 @@
 import {Photo} from "@/components/ui/Photo";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Search } from "lucide-react";
 import { Competition } from "@/lib/providers/types";
 import { EmptyState } from "@/components/ui/States";

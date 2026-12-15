@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { MatchWithRelations } from "@/lib/providers/types";
 import { groupMatchesByCompetition } from "@/lib/utils/format";
 import { MatchRow } from "@/components/matches/MatchRow";

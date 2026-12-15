@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { getFootballProvider } from "@/lib/providers";
 import { groupMatchesByCompetition } from "@/lib/utils/format";
 import { MatchRow } from "@/components/matches/MatchRow";

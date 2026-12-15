@@ -1,3 +1,4 @@
+import {NavigationView} from "@/components/views/NavigationView";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -9,7 +10,6 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
 import { SportScoreAttribution } from "@/components/ui/SportScoreAttribution";
 import { getOverview } from "@/lib/football";
 
@@ -21,23 +21,7 @@ export const metadata: Metadata = {
 
 async function Navigation() {
   await connection();
-  const { competitions, teams, players, live, results, unavailable } = await getOverview();
-  return (
-    <Header
-      competitions={competitions}
-      teams={teams}
-      players={players.map(({ id, name, team }) => ({ id, name, club: team.name }))}
-      updates={[...live, ...results].slice(0, 6).map((match) => ({
-        id: match.id,
-        competition: match.competition.name,
-        home: match.homeTeam.name,
-        away: match.awayTeam.name,
-        score: `${match.homeScore ?? "–"} – ${match.awayScore ?? "–"}`,
-        status: match.status === "LIVE" && match.minute != null ? `${match.minute}′` : match.status,
-      }))}
-      unavailable={unavailable}
-    />
-  );
+  return <NavigationView data={await getOverview()} />;
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

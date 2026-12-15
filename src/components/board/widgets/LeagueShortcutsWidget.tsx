@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Trophy } from "lucide-react";
 import { Competition } from "@/lib/providers/types";
 import { EmptyState } from "@/components/ui/States";
