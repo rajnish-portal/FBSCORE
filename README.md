@@ -36,13 +36,13 @@ Scheduled functions collect data centrally. The public dashboard reads Supabase 
 
 ## Data and limitations
 
-Powered by [SportScore](https://sportscore.com/). See the [API terms](https://sportscore.com/developers/terms/). The UI uses local artwork and neutral competition icons. The team badges and fictional player avatars are original, unofficial illustrations. Third-party rights remain with their respective owners. Verify permissions before reuse or commercial deployment.
+Powered by [SportScore](https://sportscore.com/). See the [API terms](https://sportscore.com/developers/terms/). The UI uses local artwork, including 78 independent competition badges. The team badges and fictional player avatars are original, unofficial illustrations. Third-party rights remain with their respective owners. Verify permissions before reuse or commercial deployment.
 
 Scores can lag. Saved snapshots reflect their collection date. Player rankings are partial and do not represent full squads. Coverage varies across competitions. Check official sources for important decisions.
 
 ## FBScore Studio artwork
 
-Uploaded SVGs and mappings in `public/assets` take priority. Player files use player and team IDs. Team files include compact symbols and full unofficial crests. The build runs `npm run artwork` to supplement missing snapshot IDs. Live records outside the indexes use the supplied fallback artwork.
+The current release needs the Studio SVGs and mappings in `public/assets` (1,102 avatars and 1,118 full and compact badge pairs). These directories are included in the repository. The artwork task stops if this collection is missing to prevent replacing it with unrelated generated designs. Player files use player and team IDs. Team files include compact symbols and full unofficial crests. The build runs `npm run artwork` to supplement missing snapshot IDs. Live records outside the indexes use the supplied fallback artwork.
 
 ## Getting Started
 

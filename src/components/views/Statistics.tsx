@@ -173,7 +173,7 @@ export function Statistics({ data: d }: { data: Overview }) {
               {filtered.slice(0, limit).map(({ p, i }) => (
                 <Link className="leader-row" href={"/players/" + p.id} key={p.id}>
                   <small>{i + 1}</small>
-                  <PlayerAvatar id={p.artworkId} />
+                  <PlayerAvatar name={p.name} club={p.team.externalId} id={p.artworkId} />
                   <div className="min-w-0 grow">
                     <h3>{p.name}</h3>
                     <p>

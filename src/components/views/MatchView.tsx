@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "../ui/Link";
 import { Pills } from "../ui/Directory";
 import { MatchDate, TeamBadge } from "../home/Media";
+import { Photo } from "../ui/Photo";
 import { ScoreCard } from "../home/ScoreStrip";
 import { EventTimeline } from "../matches/EventTimeline";
 import { LineupView } from "../matches/LineupView";
@@ -77,7 +78,7 @@ export function MatchView({
       "Head to head",
       <div className="match-grid">
         {prior.map((r) => (
-          <ScoreCard key={r.id} match={r} detailed />
+          <ScoreCard key={r.id} match={r} />
         ))}
       </div>,
     );
@@ -87,6 +88,7 @@ export function MatchView({
       <section className="scoreboard">
         <h1>
           <Link href={"/leagues/" + m.competitionId}>
+            <Photo id={m.competition.externalId} size={28} />
             {m.competition.name}
             {m.round && " · " + m.round} ↗
           </Link>

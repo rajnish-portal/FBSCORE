@@ -51,7 +51,7 @@ export function LeagueDetailClient({
         label,
         <div className="match-grid">
           {list.map((m) => (
-            <ScoreCard key={m.id} match={m} detailed />
+            <ScoreCard key={m.id} match={m} />
           ))}
         </div>,
       );

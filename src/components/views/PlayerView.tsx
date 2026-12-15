@@ -8,7 +8,7 @@ export function PlayerView({ p }: { p: Player }) {
   return (
     <article className="directory">
       <Banner title={p.name} subtitle={[p.position, p.nationality, p.team.name].filter(Boolean).join(" · ")}>
-        <PlayerAvatar id={p.artworkId} />
+        <PlayerAvatar name={p.name} club={p.team.externalId} id={p.artworkId} />
       </Banner>
       <small className="avatar-note">Illustrative avatar · FBScore Studio</small>
       <div className="entity-grid">

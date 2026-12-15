@@ -53,7 +53,7 @@ export function MatchRow({
             </span>
           )}
           {isHt && (
-            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-gold">
+            <span className="inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-accent">
               HT
             </span>
           )}
@@ -61,7 +61,7 @@ export function MatchRow({
             <span className="font-mono text-xs text-muted">FT</span>
           )}
           {isPostponed && (
-            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-gold">
+            <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-accent">
               PST
             </span>
           )}

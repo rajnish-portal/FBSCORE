@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "@/components/ui/Link";
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import type { MatchWithRelations, Team } from "@/lib/providers/types";
+import { Photo } from "../ui/Photo";
 import { MatchDate, TeamBadge } from "./Media";
 
 function Club({ team, side }: { team: Team; side: "home" | "away" }) {
@@ -35,7 +36,7 @@ function MatchFocus({ matches }: { matches: MatchWithRelations[] }) {
         <div className="min-w-0">
           <h2>Match focus</h2>
           <Link className="focus-league" href={`/leagues/${match.competition.id}`}>
-            <Trophy size={14} aria-hidden />
+            <Photo id={match.competition.externalId} size={21} />
             <span className="truncate">{match.competition.name}</span>
           </Link>
         </div>

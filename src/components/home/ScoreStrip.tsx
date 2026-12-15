@@ -6,12 +6,12 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Radio } from "lucide-react";
 import type { MatchWithRelations } from "@/lib/providers/types";
 import { MatchDate, Media, TeamBadge } from "./Media";
 
-export function ScoreCard({ match, detailed = false }: { match: MatchWithRelations; detailed?: boolean }) {
+export function ScoreCard({ match }: { match: MatchWithRelations }) {
   const pending = !["FT", "HT", "LIVE"].includes(match.status);
   return (
     <Link href={`/matches/${match.id}`} className="score-card">
       <div className="score-meta">
-        {detailed && <Media id={match.competition.externalId} />}
+        <Media id={match.competition.externalId} />
         <span className="truncate grow">{match.competition.name}</span>
         {pending ? (
           <span>

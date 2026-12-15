@@ -107,7 +107,7 @@ export function TeamView({ team, matches, d }: { team: Team; matches: MatchWithR
             ) : (
               <div className="match-grid">
                 {list.map((m) => (
-                  <ScoreCard match={m} key={m.id} detailed />
+                  <ScoreCard match={m} key={m.id} />
                 ))}
               </div>
             )}

@@ -7,6 +7,7 @@ import { useHydrated } from "@/lib/utils/useHydrated";
 import type { Overview } from "@/lib/publicFootball";
 import type { MatchWithRelations } from "@/lib/providers/types";
 import { Banner, includes, None, Picker, Pills, SearchField } from "../ui/Directory";
+import { Photo } from "../ui/Photo";
 import { ScoreCard } from "../home/ScoreStrip";
 import { LastUpdated } from "./LastUpdated";
 import Link from "../ui/Link";
@@ -142,13 +143,14 @@ export function MatchBrowser({
         <section className="match-group" key={c.id}>
           <h2>
             <Link href={"/leagues/" + c.id}>
+              <Photo id={c.externalId} />
               {c.name}
               <ArrowUpRight size={16} />
             </Link>
           </h2>
           <div className="match-grid">
             {groups.get(c.id)?.map((m) => (
-              <ScoreCard key={m.id} match={m} detailed />
+              <ScoreCard key={m.id} match={m} />
             ))}
           </div>
         </section>

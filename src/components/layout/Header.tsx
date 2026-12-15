@@ -126,7 +126,7 @@ export function Header({ competitions, teams, players, updates, fixtures, unavai
       </aside>
       <header className="app-header">
         <Link href="/" className="brand">
-          <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/fbscore.svg"} width={164} height={35} unoptimized alt="FBScore" />
+          <Image src={(process.env.NEXT_PUBLIC_PAGES_PATH ?? "") + "/fbscore.svg"} width={164} height={35} loading="eager" unoptimized alt="FBScore" />
           {current === "/" && <span>Every Match. Every Moment.</span>}
         </Link>
         <div className="app-actions">

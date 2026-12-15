@@ -6,7 +6,7 @@ export function TeamLineupColumn({team, lineup}: {team: Team; lineup?: TeamLineu
     return <ul>{players.map((p,i) => (
       <li key={i} className="flex items-center gap-3 py-1.5 text-sm">
         <span className="w-6 text-center tabular-nums">{p.number ?? "–"}</span>
-        <PlayerAvatar size={36} id={p.slug ? p.slug+"--"+team.externalId : ""} />
+        <PlayerAvatar name={p.name} club={team.externalId} size={36} id={p.slug ? p.slug+"--"+team.externalId : ""} />
         <span className="min-w-0 flex-1 wrap-anywhere">{p.name || "Name unavailable"}{p.captain && " (C)"}</span>
         <small>{p.position}</small>
       </li>

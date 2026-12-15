@@ -12,7 +12,7 @@ import { Statistics } from "./views/Statistics";
 export function Person({ p, metric = "goals" }: { p: Player; metric?: "goals" | "assists" }) {
   return (
     <Link className="entity person" href={"/players/" + p.id} prefetch={false}>
-      <PlayerAvatar id={p.artworkId} />
+      <PlayerAvatar name={p.name} club={p.team.externalId} id={p.artworkId} />
       <div>
         <strong>{p.name}</strong>
         <small>
@@ -106,6 +106,7 @@ function People({ data: d, teams }: { data: Overview; teams: boolean }) {
           : top && (
               <Spotlight
                 name={top.name}
+                teamId={top.team.externalId}
                 artworkId={top.artworkId}
                 href={"/players/" + top.id}
                 caption={top[field] != null ? top[field] + " " + field : top.team.name}

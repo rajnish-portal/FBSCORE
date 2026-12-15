@@ -32,7 +32,7 @@ function Leaders({ players }: { players: Player[] }) {
       {!rows.length && <p className="highlight-empty">Player statistics unavailable.</p>}
       {rows.map((player) => (
         <Link key={player.id} className="leader-row" href={`/players/${player.id}`}>
-          <PlayerAvatar id={player.artworkId} />
+          <PlayerAvatar name={player.name} club={player.team.externalId} id={player.artworkId} />
           <div className="min-w-0 grow">
             <h3 className="truncate">{player.name}</h3>
             <p className="truncate">{player.team.name} · {player.competition.name}</p>

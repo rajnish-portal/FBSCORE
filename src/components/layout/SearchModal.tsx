@@ -1,5 +1,6 @@
 "use client";
 
+import { Photo } from "../ui/Photo";
 import Link from "@/components/ui/Link";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Search, Shield, Shirt, Trophy, X } from "lucide-react";
@@ -51,7 +52,7 @@ export function SearchModal({
       label: "Competitions",
       route: "leagues",
       Icon: Trophy,
-      items: competitions.map((c) => ({ id: c.id, name: c.name, info: c.country })),
+      items: competitions.map((c) => ({ id: c.id, competitionId: c.externalId, name: c.name, info: c.country })),
     },
     {
       label: "Teams",
@@ -126,16 +127,18 @@ export function SearchModal({
               items.length ? (
                 <section key={route} className="mt-4">
                   <h2 className="mb-1 text-xs font-semibold text-muted">{label}</h2>
-                  {items.map(({ id, name, info }, index) => (
+                  {items.map((item, index) => (
                     <Link
-                      key={`${id}-${index}`}
-                      href={`/${route}/${id}`}
+                      key={`${item.id}-${index}`}
+                      href={`/${route}/${item.id}`}
                       onClick={onClose}
                       className="menu-entry"
                     >
-                      <Icon size={16} className="shrink-0 text-muted" aria-hidden />
-                      <span className="grow">{name}</span>
-                      <small className="max-w-[42%] text-right text-muted">{info}</small>
+                      {"competitionId" in item && typeof item.competitionId === "string"
+                        ? <Photo id={item.competitionId} size={22} />
+                        : <Icon size={16} className="shrink-0 text-muted" aria-hidden />}
+                      <span className="grow">{item.name}</span>
+                      <small className="max-w-[42%] text-right text-muted">{item.info}</small>
                     </Link>
                   ))}
                 </section>

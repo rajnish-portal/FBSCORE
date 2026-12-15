@@ -52,7 +52,7 @@ export function Spotlight({
 }) {
   return (
     <Link className="spotlight" href={href}>
-      {artworkId ? <PlayerAvatar id={artworkId} /> : teamId ? <TeamBadge id={teamId} /> : <Media id={competitionId ?? ""} />}
+      {artworkId ? <PlayerAvatar name={name} club={teamId ?? ""} id={artworkId} /> : teamId ? <TeamBadge id={teamId} /> : <Media id={competitionId ?? ""} />}
       <div>
         <small>{caption}</small>
         <strong>{name}</strong>

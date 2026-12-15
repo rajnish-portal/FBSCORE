@@ -41,9 +41,16 @@ export function generate(kind, records, render, input) {
     if (!asset.src) continue;
     if (asset.src !== `/assets/${kind}/${id}.svg` || !existsSync(resolve(folder, id + ".svg")))
       throw Error("Missing Studio artwork for " + id);
-    if (kind === "teams" && !existsSync(resolve(folder, "compact", id + ".svg")))
+    if (kind === "teams" && (asset.compact !== "/assets/teams/compact/" + id + ".svg" ||
+        !existsSync(resolve(folder, "compact", id + ".svg"))))
       throw Error("Missing compact team badge for " + id);
     mapping[id] = asset;
+  }
+  // Never let an incomplete checkout silently replace the curated Studio sets.
+  const baseline = {players: 1102, teams: 1118};
+  if (!input && Object.keys(mapping).length < baseline[kind]) {
+    throw Error("Incomplete Studio " + kind + " collection. Restore public/assets/" + kind +
+      " with its mapping.json and SVG files before building.");
   }
   const drawings = new Map();
   const hashes = new Set();

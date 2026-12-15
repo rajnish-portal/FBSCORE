@@ -54,8 +54,23 @@ function Artwork({ id, kind, size, full, side = "default" }: BadgeProps & { kind
   );
 }
 
-export function PlayerAvatar({ id, size }: { id: string; size?: number }) {
-  return <Artwork id={id} size={size} kind="players" />;
+// Feed slugs can differ. Only use a unique name match within the exact club.
+function playerKey(name: string, club: string) {
+  return club + "/" + name.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
+}
+const playerIds = new Map<string, string>();
+for (const [id, asset] of Object.entries(players)) {
+  const club = id.split("--")[1];
+  if (!club || !asset.player) continue;
+  const key = playerKey(asset.player, club);
+  playerIds.set(key, playerIds.has(key) ? "" : id);
+}
+
+export function PlayerAvatar({ id, size, name, club }: {
+  id: string; size?: number; name: string; club: string;
+}) {
+  const resolved = Object.hasOwn(artwork.players, id) ? id : playerIds.get(playerKey(name, club)) ?? "";
+  return <Artwork id={resolved} size={size} kind="players" />;
 }
 
 export function TeamBadge(props: BadgeProps) {
