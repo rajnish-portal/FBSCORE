@@ -1,40 +1,51 @@
-# FootScore
+# FBScore ⚽
 
-A minimal, dark-mode football (soccer) web application showing live scores, upcoming fixtures in the visitor's local timezone, season results, standings, and top scorers for **currently running competitions**.
+**Every Match. Every Moment.**
 
-## Features
+[Live dashboard](https://rajnish-portal.github.io/FBSCORE/) · [Matches](https://rajnish-portal.github.io/FBSCORE/matches/) · [Privacy](https://rajnish-portal.github.io/FBSCORE/privacy-policy/) · [Terms](https://rajnish-portal.github.io/FBSCORE/terms/)
 
-- **Live Matches (`/`)**: In-play matches grouped by country and league with real-time updates via Supabase Realtime, `Last updated` timestamp, and stale-data warnings.
-- **Upcoming Fixtures (`/upcoming`)**: Next 14 days of fixtures with a horizontal date picker and automatic local-timezone conversion.
-- **Results (`/results`)**: Finished matches from currently active competitions.
-- **Leagues (`/leagues` & `/leagues/[id]`)**: Searchable running competitions with league/group standings tables, fixtures, and top scorers.
-- **Match Detail (`/matches/[id]`)**: Scoreboard, status, and conditional sections (events/lineups shown only when supplied by the active provider).
-- **Quick Search (`Ctrl/Cmd + K`)**: Instant search modal for active leagues and teams.
+I built FBScore as a personal learning and portfolio project to explore how a football dashboard can deliver live updates to many visitors while keeping data collection centralised. It is an independent experiment and has no official affiliation with any club, player or competition.
 
-## Architecture
+## Explore the project
 
-```text
-SportScore API
-   └─> Supabase Edge Functions (scheduled via pg_cron)
-          └─> Supabase Postgres (RLS enabled, public read-only)
-                 └─> Next.js App Router + Supabase Realtime
-```
+- Follow live matches, upcoming fixtures and results. Filter by date, competition or team.
+- Open a match to compare statistics and browse events and lineups where available.
+- Explore standings, team pages, player rankings and football news.
+- Customise dashboard widgets. Preferences stay in the browser.
 
-- **Browser never calls external football APIs.** All ingestion happens inside Supabase Edge Functions behind the `FootballProvider` interface.
-- **Row Level Security (RLS)** is enabled on all tables (`competitions`, `teams`, `matches`, `match_events`, `standings`, `player_stats`, `sync_log`). Public visitors have read-only access to football data; `sync_log` has no public access.
+## What I practised
 
-## Tech Stack
+- **Full-stack development** with Next.js App Router, React and TypeScript.
+- **Responsive design** with Tailwind CSS, custom CSS, Lucide icons and shared accessible controls.
+- **Data engineering** with scheduled Supabase Edge Functions, PostgreSQL, provider IDs and cached snapshots.
+- **Access control** with row-level security and server-side credentials.
+- **Deployment** with GitHub Actions and a static GitHub Pages export. A CSS build check guards against missing utility styles.
 
-- **Frontend**: Next.js (App Router), TypeScript (strict), Tailwind CSS, `lucide-react`
-- **Backend & Database**: Supabase (Postgres, Edge Functions, `pg_cron`, Realtime)
-- **Hosting**: Vercel
+## How updates reach the screen
+
+Scheduled functions collect data centrally. The public dashboard reads Supabase and supplements its coverage with snapshots in `src/data`. The Pages build polls scores while the tab is visible. Some images load directly from external hosts.
+
+| Area | Location |
+| --- | --- |
+| Next.js routes and styling | `src/app` |
+| Dashboard, search and profiles | `src/components` |
+| Provider adapters and database reads | `src/lib` |
+| Database changes and scheduled jobs | `supabase/migrations` |
+| Ingestion | `supabase/functions` |
+| Static site entry point and build | `github/pages-app`, `scripts/build-pages.mjs` |
+
+## Data and limitations
+
+Powered by [SportScore](https://sportscore.com/). See the [API terms](https://sportscore.com/developers/terms/). News links and thumbnails come from ESPN. Some team and player images are hosted by TheSports. Third-party rights remain with their respective owners. Verify permissions before reuse or commercial deployment.
+
+Scores can lag. Saved snapshots reflect their collection date. Player rankings are partial and do not represent full squads. Coverage varies across competitions. Check official sources for important decisions.
 
 ## Getting Started
 
 ### 1. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 2. Configure environment variables
@@ -51,7 +62,7 @@ FOOTBALL_PROVIDER=sportscore
 
 1. In Supabase Vault, store the project URL without a trailing slash as `project_url` and a strong random secret as `cron_secret`. Set the same value as `CRON_SECRET` in Edge Function secrets. Never use a public environment variable for this secret.
 2. Apply pending migrations in filename order. Review the scheduled cleanup before applying it to an existing database. It deletes matches, standings, and player stats for inactive competitions.
-3. Deploy both functions from the project root using the checked-in `supabase/config.toml`. Only these two functions use custom `x-cron-secret` authentication. Requests with a missing or incorrect secret must return HTTP 401.
+3. Deploy `sync-matches`, `sync-standings` and `sync-feed` from the project root using the checked-in `supabase/config.toml`. These functions use custom `x-cron-secret` authentication. Requests with a missing or incorrect secret must return HTTP 401.
 4. Check `sync_log` as an administrator after scheduled runs. Expect matches every minute and up to 15 competitions per standings run every 30 minutes. Verify that rows appear in `matches` and that `standings_checked_at` advances across active competitions.
 
 ### 4. Run locally
@@ -78,3 +89,13 @@ The site is served at `https://rajnish-portal.github.io/FBSCORE/`. Public footba
 `github/public-config.json` contains the public Supabase URL and publishable client key used by the static build. These values are visible to visitors. Never put a service-role key, Vault secret or other private credential there.
 
 To test the export, run `npm run pages:build`. The generated site is in `out/`. The default base path is `/FBSCORE`; set `NEXT_PUBLIC_PAGES_PATH` for a different repository name.
+
+## Reporting issues
+
+[Report a display bug or incorrect result](https://github.com/rajnish-portal/FBSCORE/issues) with the page, device and steps to reproduce. Never include secrets or personal details in a public issue.
+
+## Next learning goals
+
+- Improve automated tests for navigation, refreshes and empty states.
+- Explore original team badges and illustrated player avatars.
+- Measure accessibility and performance on real devices.

@@ -7,6 +7,11 @@ for(const name of ["src","public","package.json","tsconfig.json","next.config.ts
 cpSync(resolve(work,"src/app"),resolve(work,"src/original-app"),{recursive:true});
 rmSync(resolve(work,"src/app"),{recursive:true});
 cpSync(resolve(root,"github/pages-app"),resolve(work,"src/app"),{recursive:true});
+for (const policy of ["terms", "privacy-policy"]) {
+  const route = resolve(work, "src/app", policy);
+  cpSync(resolve(root, "src/app", policy), route, { recursive: true });
+  cpSync(resolve(root, "github/PolicyLayout.tsx"), resolve(route, "layout.tsx"));
+}
 cpSync(resolve(root,"github/postcss.config.mjs"),resolve(work,"postcss.config.mjs"));
 symlinkSync(resolve(root,"node_modules"),resolve(work,"node_modules"),"dir");
 const config=JSON.parse(readFileSync(resolve(root,"github/public-config.json"),"utf8"));

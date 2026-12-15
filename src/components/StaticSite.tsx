@@ -21,7 +21,6 @@ import { MatchView } from "./views/MatchView";
 import { Explore } from "./Explore";
 import { LeaguesClient } from "./leagues/LeaguesClient";
 import { LeagueDetailClient } from "./leagues/LeagueDetailClient";
-import { SportScoreAttribution } from "./ui/SportScoreAttribution";
 import { ErrorState, LoadingState } from "./ui/States";
 
 const empty: Overview = {
@@ -198,7 +197,7 @@ export function StaticSite() {
       <a className="skip-link" href="#content">
         Skip to content
       </a>
-      <div className="app-frame">
+
         <NavigationView data={data} />
         <main id="content">
           {status === "error" && data !== empty && (
@@ -208,11 +207,7 @@ export function StaticSite() {
           )}
           {content}
         </main>
-        <footer className="app-footer">
-          <span>FBScore · All times local</span>
-          <SportScoreAttribution />
-        </footer>
-      </div>
+
     </>
   );
 }

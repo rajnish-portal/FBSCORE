@@ -12,7 +12,7 @@ import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
 import "./dashboard.css";
 import "./pages.css";
-import { SportScoreAttribution } from "@/components/ui/SportScoreAttribution";
+import { SiteFooter } from "@/components/ui/SiteFooter";
 import { getOverview } from "@/lib/football";
 
 export const metadata: Metadata = {
@@ -36,10 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Navigation />
           </Suspense>
           <main id="content">{children}</main>
-          <footer className="app-footer">
-            <span>FBScore · All times local</span>
-            <SportScoreAttribution />
-          </footer>
+          <SiteFooter />
         </div>
       </body>
     </html>

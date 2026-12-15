@@ -115,3 +115,12 @@ body:has(.app-dialog[open]) { overflow: hidden; }
     scroll-behavior: auto !important;
   }
 }
+
+.app-footer { gap: 4px 14px; }
+.app-footer > a { display: inline-flex; align-items: center; min-height: 44px; }
+.app-footer > a:hover, .policy-copy a { text-decoration: underline; }
+.policy-copy { max-width: 740px; margin: 24px auto; padding: clamp(20px, 4vw, 44px); background: white; border-radius: 26px; line-height: 1.65; }
+.policy-copy h1 { font: bold 2.2rem Georgia, serif; margin-top: 20px; }
+.policy-copy h2 { font-size: 1.15rem; font-weight: 700; margin: 24px 0 6px; }
+.policy-copy p { color: #455464; }
+.policy-copy a { color: #00663c; }
