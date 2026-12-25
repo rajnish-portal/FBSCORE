@@ -50,7 +50,7 @@ button, a, select { transition: background-color .18s, color .18s, transform .18
 .skip-link { position: fixed; z-index: 100; left: 10px; top: -100px; background: var(--surface); padding: 12px; }
 .skip-link:focus { top: 10px; }
 .app-frame {
-  max-width: 1560px; margin: auto; min-height: calc(100dvh - 2 * var(--frame));
+  width: 100%; margin: auto; min-height: calc(100dvh - 2 * var(--frame));
   display: grid; grid-template-columns: var(--rail) minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   background: var(--background); box-shadow: var(--shadow); border-radius: calc(var(--radius) + 4px);
